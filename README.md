@@ -1,0 +1,12 @@
+# GCF Knuckles: Minor Tank and Anicut Dashboard
+
+1. Upload this whole folder to your GitHub Pages repository and open `index.html` from the site address.
+2. The login is switched off now: anyone with the link sees everything. To switch it on, set `LOGIN_REQUIRED: true` in `js/config.js`, then create accounts and give them areas: `setup/give-access.sql`.
+
+**The login filters what people see; it does not protect the data.** `data/schemes.js` is a public file on GitHub Pages, so anyone with its address can download it.
+
+DSD spellings were standardised for the filter. Every change is listed in `setup/dsd-name-corrections.csv`. Scores and ranks come from the two offline registers' own default scoring; edits saved in someone's browser are not included.
+
+**ASC and GND (Matale only).** GNDs and their ASCs come from `Matale_ASC_GND.geojson`. `Matale_ASC.geojson` misses 5 of its 23 ASCs (Hettipola, Hattota Amuna, Weragama, Thenna, Walawela), so ASC outlines are the GNDs merged by ASC, and that layer is only used to fill GNDs without an ASC: see `setup/gnd-without-asc.csv`. Tanks and anicuts get their GND from the GPS point, and their ASC from that GND: differences from the survey are in `setup/scheme-asc-check.csv`.
+
+Districts, DSDs and sub-watersheds come from `District_DSD.geojson` and `KN_SubWatersheds.geojson` (gcfknuckles-dbms/KN_DBMS, 29 Dec 2026), simplified for display and stored inside `data/schemes.js`. Schemes were matched on the full-detail layers. If those layers change, `data/schemes.js` must be rebuilt.

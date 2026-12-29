@@ -1,0 +1,91 @@
+﻿register,rank,scheme,DSD,ASC recorded,ASC used,why
+tank,31,Rabawala,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,188,pihilleyaya wawa,Pallepola,Pallepola all,Pallepola,GPS point is in GND Lenawala (Galewela)
+tank,211,Mahawawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,226,Kadadeka wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,227,Pissige wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,325,Game wewa,Naula,Pahala diggala,,GPS point is in GND Pahala Diggala (Galewela)
+tank,477,Kirimatiya wewa,Wilgamuwa,Hettipola,Hettipola,GPS point is outside the GND layer
+tank,500,Kotakichcha wawa,Dambulla,Kibissa,Dambulla,"ASC recorded as Kibissa, but the GPS point is in Dambulla"
+tank,570,Ihala wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,576,Rangirigama wewa,Dambulla,Dambulla,Kibissa,"ASC recorded as Dambulla, but the GPS point is in Kibissa"
+tank,611,Habarala gaha ala wewa,Laggala,Laggala pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+tank,618,Tubara wewa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,681,Kuda wewa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+anicut,12,Illukkotuwa koswela amuna,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+anicut,22,Alehena Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Rattota (Rattota)
+anicut,44,Gedarakubura Amuna 00,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Kandenuwara East (Rattota)
+anicut,51,Narangolla Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Dorakumbura (Matale)
+anicut,54,Appurala gamaralalage amuna අප්පුරාල ගමරාලලාගේ අමුන,Rattota,Raththota,Weragama,"ASC recorded as Rattota, but the GPS point is in Weragama"
+anicut,74,Paragaha Alla Amuna,Rattota,Weragama,Bandarapola,"ASC recorded as Weragama, but the GPS point is in Bandarapola"
+anicut,95,Gedarawela Amuna,Ukuwela,Ukuwela,Elkaduwa,"ASC recorded as Ukuwela, but the GPS point is in Elkaduwa"
+anicut,105,Amuna hena amuna අමුන හේන අමුන,Rattota,Raththota,Rattota,GPS point is in GND Sirangahawatta (Ambanganga)
+anicut,109,Higuruwaththa amuna,Naula,Alugolla,Alugolla,GPS point is in GND Gammaduwa (Ambanganga)
+anicut,120,Pitakanda yaya amuna පිටකන්ද යාය අමුන,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Andawala (Naula)
+anicut,126,Maudeniya Amuna,Rattota,Bandarapola,Bandarapola,GPS point is in GND Weligala (Ukuwela)
+anicut,149,Egodakubura,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+anicut,150,Wallawela 17 yaya dakuna iwra amuna,Laggala,Illukkumbura,Hattota Amuna,"ASC recorded as Illukkubura, but the GPS point is in Hattota Amuna"
+anicut,160,Hompalapitiya amuna,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+anicut,161,Madamekumbura amuna,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+anicut,178,Pettimaduwa Yaya Amuna,Rattota,Bandarapola,Bandarapola,GPS point is in GND Dorakumbura (Matale)
+anicut,179,Gedarakubura Amuna 3,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Kandenuwara East (Rattota)
+anicut,180,Narangaha Kotuwa Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Medalanda (Pallepola)
+anicut,199,Arabbada Amuna,Ukuwela,Ukuwela,Elkaduwa,"ASC recorded as Ukuwela, but the GPS point is in Elkaduwa"
+anicut,207,Henekubura Amuna,Rattota,Weragama,Bandarapola,"ASC recorded as Weragama, but the GPS point is in Bandarapola"
+anicut,216,Galkotuwa Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Rattota (Rattota)
+anicut,259,Iluukotuwa pahala amuna,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+anicut,263,Biridewala amuna බීරිදෙවල මුන,Matale,Palapathwala,Palapathwela,GPS point is in GND Kirigalpotta (Dambulla)
+anicut,264,Kandaththe amuna,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+anicut,266,Kubussa Amuna,Rattota,Bandarapola,Bandarapola,GPS point is in GND Udathenna (Ukuwela)
+anicut,282,Malwaththa amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Rattota (Rattota)
+anicut,294,Gedarakubura Amuna 2,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Kandenuwara East (Rattota)
+anicut,297,Keselwaththayaya Amuna,Rattota,Raththota,Bandarapola,"ASC recorded as Rattota, but the GPS point is in Bandarapola"
+anicut,301,57 amuna,Laggala,Illukkumbura,Hattota Amuna,"ASC recorded as Illukkubura, but the GPS point is in Hattota Amuna"
+anicut,305,kanakubura Amuna,Rattota,Weragama,Weragama,GPS point is in GND Gurubebila (Ambanganga)
+anicut,313,Thennewela amuna තැන්නෙවෙල අමුන,Rattota,Raththota,Weragama,"ASC recorded as Rattota, but the GPS point is in Weragama"
+anicut,319,Watage kubure wele amuna,Laggala,Laggala Pallegama,Hattota Amuna,"ASC recorded as Laggala Pallegama, but the GPS point is in Hattota Amuna"
+anicut,322,Kinagahamula Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Rattota (Rattota)
+anicut,332,Galpoththa amuna,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+anicut,336,Walpolamulle amuna,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+anicut,340,Dunumadala Gaha Laga Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Palle Weragama (Rattota)
+anicut,352,Oyakubura Amuna,Rattota,Bandarapola,Rattota,"ASC recorded as Bandarapola, but the GPS point is in Rattota"
+anicut,355,Janbugahamada Amuna,Rattota,Weragama,Bandarapola,"ASC recorded as Weragama, but the GPS point is in Bandarapola"
+anicut,375,Kurapeyakubura Amuna,Rattota,Weragama,Bandarapola,"ASC recorded as Weragama, but the GPS point is in Bandarapola"
+anicut,381,Kaluwelgoda amuna කලුවැල්ගොඩ අමුන,Matale,Palapathwala,Palapathwela,GPS point is in GND Pallekumbura (Ukuwela)
+anicut,388,Dummala Golla Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Rattota (Rattota)
+anicut,400,Pallewelema Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Kaikawala (Rattota)
+anicut,406,Ulpata Amuna,Matale,Palapathwala,Palapathwela,GPS point is in GND Galaliyadda (Yatawatta)
+anicut,422,Walipeliye Amuna,Rattota,Bandarapola,Weragama,"ASC recorded as Bandarapola, but the GPS point is in Weragama"
+anicut,472,Egodawela amuna,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+anicut,478,Bthalekotuwa amuna,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+anicut,484,Pallagulpotha amuna,Dambulla,Dambulla,Dambulla,GPS point is in GND Serudandapola (Naula)
+anicut,485,Galpothu ketiya yaya amuna ගල්පොතු කැටිය යාය අමුන,Ukuwela,Thenna,Thenna,GPS point is outside the GND layer
+anicut,497,Kakkutu ulpotha amuna,Wilgamuwa,Hettipola,Hettipola,GPS point is outside the GND layer
+anicut,499,Maha Amuna,Dambulla,Dambulla,Dambulla,GPS point is in GND Kiralessa (Matale)
+anicut,502,Nagahathanna Dehipitiya Ala Amuna,Ukuwela,Ukuwela,Thenna,"ASC recorded as Ukuwela, but the GPS point is in Thenna"
+anicut,506,Lihinipitiya wella amuna,Naula,Alugolla,Alugolla,GPS point is in GND Kumbaloluwa (Ambanganga)
+anicut,513,Palagolla Amuna,Rattota,Bandarapola,Rattota,"ASC recorded as Bandarapola, but the GPS point is in Rattota"
+anicut,516,Peragolla Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Meegolla (Naula)
+anicut,564,Udanga Amuna one,Rattota,Bandarapola,Bandarapola,GPS point is in GND Walliwela (Matale)
+anicut,579,Watagala pahala amuna,Wilgamuwa,Hettipola,Hettipola,GPS point is outside the GND layer
+anicut,597,Pihillawela Amuna,Rattota,Weragama,Weragama,GPS point is in GND Owala Polwatta (Matale)
+anicut,618,Godapala Yaye Amuna,Rattota,Weragama,Rattota,"ASC recorded as Weragama, but the GPS point is in Rattota"
+anicut,626,Puhuaraba,Ukuwela,Ukuwela,Elkaduwa,"ASC recorded as Ukuwela, but the GPS point is in Elkaduwa"
+anicut,636,Gedarawela amuna ගෙදරවෙල අමුන,Rattota,Raththota,Weragama,"ASC recorded as Rattota, but the GPS point is in Weragama"
+anicut,641,Ambalamayaya amuna,Naula,Alugolla,Alugolla,GPS point is in GND Nayakumbura (Dambulla)
+anicut,730,Pahalakubura amuna පහලකුබුර අමුන,Ukuwela,Thenna,Ukuwela,"ASC recorded as Thenna, but the GPS point is in Ukuwela"
+anicut,734,Kalugalloya amuna,Naula,Kongahawela,Alugolla,"ASC recorded as Kongahawela, but the GPS point is in Alugolla"
+anicut,778,Pahalawaththa amuna පහලවත්ත අමුන,Rattota,Raththota,Rattota,GPS point is in GND Sirangahawatta (Ambanganga)
+anicut,787,Panadeniya Amuna,Dambulla,Dambulla,Dambulla,GPS point is in GND Kiralessa (Matale)
+anicut,791,Hodu wanama amuna හොඩු වානම අමුන,Rattota,Raththota,Weragama,"ASC recorded as Rattota, but the GPS point is in Weragama"
+anicut,803,Indigolla Amuna,Dambulla,Dambulla,Dambulla,GPS point is in GND Kiralessa (Matale)
+anicut,837,Ulliyage Amuna,Rattota,Weragama,Weragama,GPS point is in GND Gurubebila (Ambanganga)
+anicut,838,Thunpela amuna,Rattota,Raththota,Weragama,"ASC recorded as Rattota, but the GPS point is in Weragama"
+anicut,858,Thannawele amuna,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+anicut,877,Aswedduma amuna,Galewela,Galewela,Galewela,GPS point is in GND Etha Bendiwewa (Dambulla)
+anicut,880,Gagavilla anicut,Naula,Kongahawela,Alugolla,"ASC recorded as Kongahawela, but the GPS point is in Alugolla"
+anicut,897,Loluwela amuna ලෝලුවෙල අමුන,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Ankanda (Matale)
+anicut,901,Game wela amuna,Wilgamuwa,Hettipola,Hettipola,GPS point is outside the GND layer
+anicut,913,Ranhitigedara amuna රන්හොටිගෙදර අමුන,Rattota,Raththota,Weragama,"ASC recorded as Rattota, but the GPS point is in Weragama"
+anicut,917,Kandaa Kubura Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Nikawella (Rattota)
+anicut,928,simenthi amuna,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"

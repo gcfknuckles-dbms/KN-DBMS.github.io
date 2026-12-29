@@ -1,0 +1,7 @@
+/** Settings. The Supabase project and access table are the ones your UMW dashboard already uses. */
+window.GCF_CONFIG = {
+  LOGIN_REQUIRED: false,                    // false = opens directly and shows every district; true = email and password, each account sees only its own areas
+  SUPABASE_URL: 'https://clkaxpcfxtkolomfrvyx.supabase.co',
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsa2F4cGNmeHRrb2xvbWZydnl4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMTU4MzMsImV4cCI6MjA4OTg5MTgzM30.3SyRYu784Q8gwIODOLjTDZqaFMz36TEMpazgRz85NTs',
+  ACCESS_TABLE: 'user_dsd_access'          // columns: user_id, district, dsd (dsd = 'ALL' gives the whole district; district = 'ALL' gives everything)
+};
