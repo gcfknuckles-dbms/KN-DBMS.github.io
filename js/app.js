@@ -104,7 +104,9 @@
     shown = area.filter(r => $(r.k === 't' ? 'showT' : 'showA').checked && (!bd || r.b === bd) && (!$('onlyFlag').checked || r.fl) && (!q || `${r.no} ${r.n} ${r.gn || ''} ${r.gi ? GN[r.gi].n : ''}`.toLowerCase().includes(q)))
       .sort((x, y) => y.f - x.f || x.n.localeCompare(y.n));
     $('status').textContent = [d || 'All districts', b && (WS[b] ? WS[b].n : 'Not in any sub-watershed'), s, a && (a === NONE ? 'ASC not given' : a + ' ASC'), g && (GN[g] ? GN[g].n + ' GND' : 'GND not known')].filter(Boolean).join(' › ') + `: ${nT} minor tank${nT === 1 ? '' : 's'}, ${nA} anicut${nA === 1 ? '' : 's'}`;
-    closeCard(); drawList(); drawMap(zoom, area);
+    // no points on the map until an area is chosen; a search shows its matches from every district
+    const points = !!(d || b || s || q); if (!points) $('status').textContent += '. Select a district to show them on the map.';
+    closeCard(); drawList(); drawMap(zoom, area, points);
   }
 
   // ---------- list ----------
@@ -219,7 +221,7 @@
     }));
     return { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: lines } };
   }
-  function drawMap(zoom, area) {
+  function drawMap(zoom, area, points) {
     const d = val('selDistrict'), s = val('selDSD'), b = val('selSub'), a = val('selASC'), g = val('selGND'), B = {};
     const grow = (k, l) => { (B[k] = B[k] || L.latLngBounds([])).extend(l.getBounds()); };
     const label = (at, t, c) => L.tooltip({ permanent: true, direction: 'center', className: 'ws-name ' + c, offset: [0, 0] }).setLatLng(at).setContent(esc(t)).addTo(names);
@@ -244,7 +246,7 @@
     const bounds = B.gnd || B.asc || B.dsd || B.sub || B.area || L.latLngBounds([]);
     distLayer.forEach(g => g.eachLayer(l => l.setStyle({ opacity: !d || l.feature.properties.d === d ? 1 : 0.25 })));
     dots.clearLayers();
-    shown.slice().reverse().forEach(r => { if (!r.g) return; const o = { renderer, radius: 6, color: '#fff', weight: 1, fillColor: BAND[r.b][1], fillOpacity: 0.95 };
+    if (points) shown.slice().reverse().forEach(r => { if (!r.g) return; const o = { renderer, radius: 6, color: '#fff', weight: 1, fillColor: BAND[r.b][1], fillOpacity: 0.95 };
       new (r.k === 't' ? Tank : Anicut)(r.g, o).bindTooltip(`${esc(r.n)} · ${r.f.toFixed(1)}`).on('click', e => { L.DomEvent.stop(e); openCard(r); }).addTo(dots); });
     if (zoom && bounds.isValid()) map.fitBounds(bounds, { padding: [18, 18], maxZoom: 15, animate: false });
     declutter();
