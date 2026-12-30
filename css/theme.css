@@ -6,34 +6,34 @@
  * (catalog, guide, print). Load this file first (index.html) or last (pages
  * that carry their own inline styles) so the tokens apply everywhere.
  *
- * Contrast (WCAG AA): white on --c-primary 7.9:1, --c-text on white 14:1,
- * --c-muted on white 6.6:1, --c-text on --c-accent 8:1.
+ * Contrast (WCAG AA): white on --c-primary 7.8:1, --c-text on white 15:1,
+ * --c-muted on white 6.9:1, --c-text on --c-accent 8:1.
  */
 
 :root {
     /* Colour */
-    --c-primary: #1d5c3a;
-    --c-primary-dark: #14432a;
-    --c-primary-mid: #2f7a50;
-    --c-primary-light: #e8f1ec;
+    --c-primary: #1f5582;
+    --c-primary-dark: #173f63;
+    --c-primary-mid: #3a78ab;
+    --c-primary-light: #e8f0f7;
     --c-accent: #f2b705;
     --c-accent-dark: #c99700;
-    --c-bg: #f3f5f4;
+    --c-bg: #f3f5f8;
     --c-surface: #ffffff;
-    --c-border: #c9d3cd;
-    --c-border-strong: #8a9a91;
-    --c-text: #1f2a24;
-    --c-muted: #4f5f56;
-    --c-disabled-bg: #e6e9e7;
-    --c-disabled-text: #6b7770;
+    --c-border: #c9d2dc;
+    --c-border-strong: #8594a3;
+    --c-text: #1d2833;
+    --c-muted: #4d5c6b;
+    --c-disabled-bg: #e6e9ed;
+    --c-disabled-text: #68737f;
     --c-danger: #a4262c;
     --c-focus: #1a5fb4;
 
     /* Shape and depth */
     --radius: 6px;
     --radius-sm: 4px;
-    --shadow: 0 4px 16px rgba(20, 40, 30, 0.18);
-    --shadow-sm: 0 1px 3px rgba(20, 40, 30, 0.14);
+    --shadow: 0 4px 16px rgba(20, 35, 55, 0.18);
+    --shadow-sm: 0 1px 3px rgba(20, 35, 55, 0.14);
 
     /* Type: system fonts only (no web-font download); Sinhala and Tamil faces listed explicitly */
     --font: "Segoe UI", "Noto Sans", "Nirmala UI", "Noto Sans Sinhala", "Noto Sans Tamil", "Iskoola Pota", Latha, system-ui, -apple-system, Arial, sans-serif;
