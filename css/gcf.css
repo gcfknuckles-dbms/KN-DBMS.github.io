@@ -83,6 +83,7 @@ input[type=checkbox] { width: 17px; height: 17px; margin: 0; accent-color: var(-
 .legend .mk { width: 16px; height: 16px; }
 .row-main b { overflow-wrap: anywhere; }
 .row-main small { display: block; }
+.cam { width: 17px; height: 17px; margin-left: 3px; vertical-align: -3px; fill: var(--c-primary); }
 .row-score { text-align: right; font-variant-numeric: tabular-nums; }
 .row-score small { display: block; }
 .flag, small.flag { color: var(--c-danger); font-weight: 600; }

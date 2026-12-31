@@ -1,9 +1,9 @@
 /** Photos on the scorecard, read from the public GitHub repository in config.js (PHOTOS).
- *  Folders: DISTRICT/<name>_DSD/<name>_ASC/<scheme name>/<category> 01.jpg
- *  If two schemes of a DSD and ASC share a name, add the ID to the folder name: "Egodawela amuna 54".
+ *  Folders: <district>/<name>_DSD/<name>_ASC/ANICUTS or TANKS/<scheme name>/<category> 01.jpg   (the ASC and ANICUTS/TANKS folders may be left out)
+ *  If two schemes of a DSD and ASC share a name, add the ID to the folder name: "Egodawela amuna (ID 54)".
  *  If the ID is the same too, add the first 8 characters of the record's id instead; the scorecard shows which name to use. */
 (function () {
-  const C = window.GCF_CONFIG.PHOTOS, STORE = 'gcf-photos-v1', FRESH = 10 * 60 * 1000;
+  const C = window.GCF_CONFIG.PHOTOS, STORE = 'gcf-photos-v2', FRESH = 10 * 60 * 1000;
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nkey = v => String(v ?? '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');   // keeps Sinhala letters and numbers
 
@@ -38,7 +38,7 @@
       .then(r => { if (!r.ok) throw new Error('GitHub answered ' + r.status); return r.json(); })
       .then(j => {
         if (j.truncated) console.warn('GitHub shortened the photo list: some photos are missing.');
-        const paths = j.tree.filter(f => f.type === 'blob' && /\.(jpe?g|png|webp|gif)$/i.test(f.path)).map(f => f.path);
+        const paths = j.tree.filter(f => f.type === 'blob' && /\.(jpe?g|png|webp|gif)$/i.test(f.path)).map(f => [f.path, f.sha]);
         try { localStorage.setItem(STORE, JSON.stringify({ repo, at: Date.now(), paths })); } catch { /* storage full or blocked */ }
         return paths;
       })
@@ -48,24 +48,51 @@
   }
 
   // ---------- which folder belongs to which scheme ----------
+  // <district>/<DSD>/.../<scheme>/<file>: the folders between the DSD and the scheme may be an ASC and ANICUTS or TANKS
+  function place(path) {
+    const s = path.split('/'); if (/^district$/i.test(s[0])) s.shift();
+    const dirs = s.slice(2, -1), isAsc = x => /[_\s]ASC$/i.test(x), isKind = x => /^(anicuts?|tanks?)$/i.test(x.trim()), i = dirs.findIndex(x => !isAsc(x) && !isKind(x));
+    if (i < 0) return null;
+    const kind = dirs.slice(0, i).find(isKind), a = dirs.slice(0, i).find(isAsc) || '';
+    return { d: s[0], s: s[1].replace(/[_\s]*DSD$/i, ''), a: nkey(a.replace(/[_\s]*ASC$/i, '')), k: kind ? (/^t/i.test(kind.trim()) ? 't' : 'a') : '', folder: dirs[i], dir: s.slice(0, 2 + i + 1).join('/'), file: s.slice(2 + i + 1).join(' ') };
+  }
   // An ID in the folder name decides; otherwise the name must fit one scheme only, so no photo is shown on the wrong one
-  function match(r, paths, rows, dkey) {
-    const inDsd = rows.filter(x => x.d === r.d && x.s === r.s), asc = (x, a) => nkey(x.a) === a || nkey(x.asc) === a;
-    const found = [], seen = {}; let shared = false;
-    const owner = (folder, a) => {
-      const f = nkey(folder), pick = l => { const n = l.filter(x => asc(x, a)); return n.length ? n : l; };
-      const rec = inDsd.filter(x => f === nkey(x.n) + nkey(x.id.slice(0, 8))); if (rec.length) return rec;
-      const id = pick(inDsd.filter(x => f === nkey(x.n) + nkey(x.no) || f === nkey(x.no) + nkey(x.n)));
-      return id.length ? id : pick(inDsd.filter(x => f === nkey(x.n)));
+  const RENAMED = Object.fromEntries(Object.entries((C && C.RENAMED) || {}).map(([a, b]) => [nkey(a), b]));
+  const words = v => String(v ?? '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+  // every photo is given to its scheme once, for all schemes together; kept until the list of files changes
+  let sorted = null;
+  function sortAll(list, rows, dkey) {
+    if (sorted && sorted.list === list && sorted.rows === rows) return sorted.by;
+    const by = new Map(rows.map(x => [x, { found: [], shared: false, copies: new Set() }])), seen = {}, area = (d, s) => nkey(d) + '|' + dkey(s), inArea = {};
+    rows.forEach(x => { const k = area(x.d, x.s); (inArea[k] = inArea[k] || []).push(x); });
+    const owner = p => {
+      const name = RENAMED[nkey(p.folder)] || p.folder, f = nkey(name), all = (inArea[area(p.d, p.s)] || []).filter(x => !p.k || x.k === p.k);
+      const narrow = (l, ok) => { const n = l.filter(ok); return n.length ? n : l; }, pick = l => narrow(l, x => nkey(x.a) === p.a || nkey(x.asc) === p.a);
+      const rec = all.filter(x => f === nkey(x.n) + nkey(x.id.slice(0, 8))); if (rec.length) return rec;
+      const id = all.filter(x => f === nkey(x.n) + 'id' + nkey(x.no)); if (id.length) return pick(id);
+      const same = narrow(pick(all.filter(x => f === nkey(x.n))), x => words(x.n) === words(name)); if (same.length === 1) return same;   // "Amuna hena" and "Amunahena" are two schemes
+      const no = pick(all.filter(x => f === nkey(x.n) + nkey(x.no) || f === nkey(x.no) + nkey(x.n))); return no.length ? no : same;
     };
-    paths.forEach(p => {
-      const s = p.split('/'); if (s.length < 5 || nkey(s[0]) !== nkey(r.d) || dkey(s[1].replace(/[_\s]*DSD$/i, '')) !== dkey(r.s)) return;
-      const dir = s.slice(0, 4).join('/'), o = seen[dir] = seen[dir] || owner(s[3], nkey(s[2].replace(/[_\s]*ASC$/i, '')));
-      if (!o.includes(r)) return;
-      if (o.length > 1) shared = true; else found.push(p);
+    list.forEach(([path, sha]) => {
+      const p = place(path); if (!p) return;
+      const o = seen[p.dir + p.k + p.a] = seen[p.dir + p.k + p.a] || owner(p);
+      if (o.length > 1) { o.forEach(x => { by.get(x).shared = true; }); return; }
+      const e = o.length && by.get(o[0]); if (!e || (sha && e.copies.has(sha))) return; e.copies.add(sha);   // the same photo uploaded twice is shown once
+      e.found.push({ path, file: p.file });
     });
-    const twin = inDsd.some(x => x !== r && nkey(x.a) === nkey(r.a) && nkey(x.n) === nkey(r.n) && nkey(x.no) === nkey(r.no));
-    return { folder: `${r.n} ${twin ? r.id.slice(0, 8) : r.no}`, found: found.sort((x, y) => x.localeCompare(y, undefined, { numeric: true })), shared };
+    by.forEach(e => e.found.sort((x, y) => x.path.localeCompare(y.path, undefined, { numeric: true })));
+    sorted = { list, rows, by }; return by;
+  }
+  function match(r, list, rows, dkey) {
+    const { found, shared } = sortAll(list, rows, dkey).get(r);
+    const twin = rows.some(x => x !== r && x.d === r.d && x.s === r.s && x.k === r.k && nkey(x.n) === nkey(r.n) && nkey(x.no) === nkey(r.no));
+    return { folder: twin ? `${r.n} ${r.id.slice(0, 8)}` : `${r.n} (ID ${r.no})`, found, shared };
+  }
+  // number of photos of each scheme that has any, by record id: for the camera icon in the list and on the map
+  async function counts(rows, dkey) {
+    const m = new Map(); if (!C || !C.REPO) return m;
+    sortAll(await files(), rows, dkey).forEach((e, r) => { if (e.found.length) m.set(r.id, e.found.length); });
+    return m;
   }
 
   // ---------- section on the scorecard ----------
@@ -86,8 +113,8 @@
 
     const slots = r.k === 'a' ? ANICUT.map(c => ({ g: c[0], t: c[1], p: [] })) : [];
     if (r.k === 'a') { const n = Math.min(+r.sl || 0, 10); slots.splice(4, 0, ...Array.from({ length: n }, (_, i) => ({ g: 'Sluices', t: 'Sluice ' + (i + 1), p: [] }))); }
-    m.found.forEach(p => {
-      const [g, t] = category(r.k, p.split('/').slice(4).join(' ')); let s = slots.find(x => x.g === g && x.t.toLowerCase() === t.toLowerCase());
+    m.found.forEach(({ path: p, file }) => {
+      const [g, t] = category(r.k, file); let s = slots.find(x => x.g === g && x.t.toLowerCase() === t.toLowerCase());
       if (!s) slots.push(s = { g, t, p: [] }); s.p.push(p);
     });
     const order = GROUPS[r.k]; slots.sort((x, y) => order.indexOf(x.g) - order.indexOf(y.g));
@@ -124,5 +151,5 @@
     go(0); dlg.showModal();
   }
 
-  window.GCF_PHOTOS = { show };
+  window.GCF_PHOTOS = { show, match, counts };
 })();

@@ -7,8 +7,11 @@
   const KIND = { t: 'Minor tank', a: 'Anicut' };
   const PIL = { t: ['Dam safety', 'Operations', 'Benefit', 'Urgency and maintenance'], a: ['Headworks safety', 'Operational', 'Benefit', 'Urgency'] };
   // other spellings that may be stored in the access table
-  const ALIAS = { laggalapallegama: 'laggala', ambangangakorale: 'ambanganga', hingurakgoda: 'higurakgoda', galenbindunuwewa: 'galenbidunuwewa', centralnuwaragampalatha: 'nuwaragampalathacentral', eastnuwaragampalatha: 'nuwaragampalathaeast' };
+  const ALIAS = { laggalapallegama: 'laggala', ambangangakorale: 'ambanganga', ambanga: 'ambanganga', hingurakgoda: 'higurakgoda', galenbindunuwewa: 'galenbidunuwewa', centralnuwaragampalatha: 'nuwaragampalathacentral', eastnuwaragampalatha: 'nuwaragampalathaeast' };
   const dkey = v => ALIAS[key(v)] || key(v);
+  // camera icon after the name of a scheme that has photos
+  let photoN = new Map();
+  const cam = r => { const n = photoN.get(r.id); if (!n) return ''; const t = `${n} photo${n === 1 ? '' : 's'}`; return ` <svg class="cam" viewBox="0 0 24 24" role="img" aria-label="${t}"><title>${t}</title><path fill-rule="evenodd" d="M8.5 4 7 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3L15.5 4ZM12 8.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>`; };
   let areas = [], WS = {}, GN = {}, ascs = [], gnds = [];
 
   let D = null, mine = [], shown = [], map, dots, dsdLayer, subLayer, distLayer, ascLayer, gndLayer, gndLines, names, renderer, sel = null, bases, curBase;
@@ -45,6 +48,7 @@
     msg(''); document.body.classList.remove('signed-out'); $('login').hidden = $('loading').hidden = true; $('app').hidden = false; $('account').hidden = !user.email; $('who').textContent = user.email;
     initMap();
     fillFilters(); refresh(true);
+    window.GCF_PHOTOS.counts(D.rows, dkey).then(m => { photoN = m; drawList(true); }).catch(e => console.warn('Photo icons:', e));   // the dashboard works without them
   }
 
   // ---------- filters: each list only holds what the account may see ----------
@@ -116,7 +120,7 @@
     const by = { P1: 0, P2: 0, P3: 0, P4: 0 }; shown.forEach(r => by[r.b]++);
     $('bands').innerHTML = Object.entries(BAND).map(([k, [l, c]]) => `<div><b>${by[k]}</b><span><i style="background:${c}"></i>${k} ${l}</span></div>`).join('');
     $('list').innerHTML = (shown.length ? `<p class="hint">${shown.length} schemes, highest priority first</p>` : '<p class="empty">No scheme matches these filters.</p>') +
-      shown.slice(0, limit).map((r, i) => `<button type="button" class="row" data-i="${i}"><span class="mk mk-${r.k}" style="--mc:${BAND[r.b][1]}"></span><span class="row-main"><b>${esc(r.n)}</b><small>${KIND[r.k]} ${esc(r.no)} · ${esc([r.s, r.gi ? GN[r.gi].n : r.gn].filter(Boolean).join(', ') || 'DSD not recorded')}</small>${r.fl ? `<small class="flag">${esc(r.fl.join('; '))}</small>` : ''}</span><span class="row-score"><b>${r.f.toFixed(1)}</b><small>${r.b}</small></span></button>`).join('') +
+      shown.slice(0, limit).map((r, i) => `<button type="button" class="row" data-i="${i}"><span class="mk mk-${r.k}" style="--mc:${BAND[r.b][1]}"></span><span class="row-main"><b>${esc(r.n)}${cam(r)}</b><small>${KIND[r.k]} ${esc(r.no)} · ${esc([r.s, r.gi ? GN[r.gi].n : r.gn].filter(Boolean).join(', ') || 'DSD not recorded')}</small>${r.fl ? `<small class="flag">${esc(r.fl.join('; '))}</small>` : ''}</span><span class="row-score"><b>${r.f.toFixed(1)}</b><small>${r.b}</small></span></button>`).join('') +
       (shown.length > limit ? `<button type="button" class="button more" id="more">Show more (${shown.length - limit} left)</button>` : '');
     if (!more) $('side').scrollTop = 0;
   }
@@ -247,7 +251,7 @@
     distLayer.forEach(g => g.eachLayer(l => l.setStyle({ opacity: !d || l.feature.properties.d === d ? 1 : 0.25 })));
     dots.clearLayers();
     if (points) shown.slice().reverse().forEach(r => { if (!r.g) return; const o = { renderer, radius: 6, color: '#fff', weight: 1, fillColor: BAND[r.b][1], fillOpacity: 0.95 };
-      new (r.k === 't' ? Tank : Anicut)(r.g, o).bindTooltip(`${esc(r.n)} · ${r.f.toFixed(1)}`).on('click', e => { L.DomEvent.stop(e); openCard(r); }).addTo(dots); });
+      new (r.k === 't' ? Tank : Anicut)(r.g, o).bindTooltip(() => `${esc(r.n)}${cam(r)} · ${r.f.toFixed(1)}`).on('click', e => { L.DomEvent.stop(e); openCard(r); }).addTo(dots); });
     if (zoom && bounds.isValid()) map.fitBounds(bounds, { padding: [18, 18], maxZoom: 15, animate: false });
     declutter();
   }
