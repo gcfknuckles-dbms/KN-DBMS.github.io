@@ -7,6 +7,8 @@
 
 DSD spellings were standardised for the filter. Every change is listed in `setup/dsd-name-corrections.csv`. Scores and ranks come from the two offline registers' own default scoring; edits saved in someone's browser are not included.
 
+**Schemes shown.** Only the tanks and anicuts in the two Matale Excel files below are included. The tanks of Anuradhapura, Kandy and Polonnaruwa were removed on 31 Dec 2026; the boundaries of those districts are still in the layers and filters.
+
 **Matale tanks.** The 335 Matale tanks follow `EXCELS/TANKS/Matale_with_catchment_tanks_data.xlsx` (gcfknucklesiwmi01-netizen/Tanks_Anicuts_Data, 30 Dec 2026): the ID is its `tank_id`, and names and recorded ASCs are as written there. 20 earlier submissions that are not in that file were removed: see `setup/matale-tanks-removed.csv`. Scores did not change; tank ranks were renumbered. The Excel is not read live: if it changes, `data/schemes.js` must be updated.
 
 **Matale anicuts.** The 931 anicuts follow `EXCELS/ANICUTS/Matale_Anicuts_data.xlsx` (same repository, 31 Dec 2026): the ID is its `Anicut ID No.`. Against the earlier register one name was corrected (ID 91) and one flood damage answer was added (ID 810, score 80.41 to 85.41). The Excel is not read live: if it changes, `data/schemes.js` must be updated.

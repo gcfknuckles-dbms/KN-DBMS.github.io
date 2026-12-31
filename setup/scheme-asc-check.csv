@@ -1,17 +1,17 @@
 ﻿register,rank,scheme,DSD,ASC recorded,ASC used,why
-tank,31,Rabawala,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
-tank,186,pihilleyaya wawa,Pallepola,Pallepola all,Pallepola,GPS point is in GND Lenawala (Galewela)
-tank,208,Mahawawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
-tank,222,Kadadeka wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
-tank,223,Pissige wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
-tank,321,Game wewa,Naula,Pahala diggala,,GPS point is in GND Pahala Diggala (Galewela)
-tank,472,Kirimatiya wewa,Wilgamuwa,Hettipola,Hettipola,GPS point is outside the GND layer
-tank,495,Kotakichcha wawa,Dambulla,Kibissa,Dambulla,"ASC recorded as Kibissa, but the GPS point is in Dambulla"
-tank,563,Ihala wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
-tank,569,Rangirigama wewa,Dambulla,Dambulla,Kibissa,"ASC recorded as Dambulla, but the GPS point is in Kibissa"
-tank,601,Habarala gaha ala wewa,Laggala,Laggala pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
-tank,608,Tubara wewa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
-tank,661,Kuda wewa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,19,Rabawala,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,102,pihilleyaya wawa,Pallepola,Pallepola all,Pallepola,GPS point is in GND Lenawala (Galewela)
+tank,111,Mahawawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,118,Kadadeka wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,119,Pissige wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,172,Game wewa,Naula,Pahala diggala,,GPS point is in GND Pahala Diggala (Galewela)
+tank,240,Kirimatiya wewa,Wilgamuwa,Hettipola,Hettipola,GPS point is outside the GND layer
+tank,250,Kotakichcha wawa,Dambulla,Kibissa,Dambulla,"ASC recorded as Kibissa, but the GPS point is in Dambulla"
+tank,270,Ihala wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,271,Rangirigama wewa,Dambulla,Dambulla,Kibissa,"ASC recorded as Dambulla, but the GPS point is in Kibissa"
+tank,289,Habarala gaha ala wewa,Laggala,Laggala pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+tank,294,Tubara wewa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,318,Kuda wewa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
 anicut,12,Illukkotuwa koswela amuna,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
 anicut,22,Alehena Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Rattota (Rattota)
 anicut,45,Gedarakubura Amuna 00,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Kandenuwara East (Rattota)
