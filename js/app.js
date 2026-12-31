@@ -220,10 +220,10 @@
   const Tank = symbol('t'), Anicut = symbol('a');
   function initMap() {
     map = L.map('map', { zoomControl: true }).setView([7.75, 80.7], 9); map.createPane('dots').style.zIndex = 410; renderer = L.canvas({ padding: 0.3, pane: 'dots' });
-    // OpenStreetMap refuses a page opened as a file from the computer (it has no web address), so that option is left out there and Esri streets are used
-    const isFile = location.protocol === 'file:'; if (isFile) $('basemap').querySelector('[value=osm]').remove();
-    bases = { esri: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, maxZoom: 19, attribution: 'Street map © Esri and its data providers' }), osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }), sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagery © Esri' }) };
-    $('basemap').value = isFile ? 'esri' : 'osm'; curBase = bases[$('basemap').value].addTo(map);
+    // openstreetmap.org refuses a page opened as a file from the computer (it has no web address), so there the OpenStreetMap option uses the humanitarian style served by OpenStreetMap France
+    const isFile = location.protocol === 'file:', OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+    bases = { esri: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, maxZoom: 19, attribution: 'Street map © Esri and its data providers' }), osm: isFile ? L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', { maxNativeZoom: 17, maxZoom: 19, attribution: OSM + ', style: HOT, hosted by OSM France' }) : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM }), sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagery © Esri' }) };
+    $('basemap').value = 'osm'; curBase = bases.osm.addTo(map);
     Object.values(bases).forEach(l => l.on('tileerror', () => { $('baseMsg').hidden = false; }).on('tileload', () => { $('baseMsg').hidden = true; })); map.attributionControl.addAttribution('Boundary layers: GCF Knuckles project');
     $('basemap').onchange = e => { $('baseMsg').hidden = true; if (curBase) curBase.remove(); curBase = bases[e.target.value]; if (curBase) curBase.addTo(map).bringToBack(); };
     L.control.scale({ imperial: false }).addTo(map);
