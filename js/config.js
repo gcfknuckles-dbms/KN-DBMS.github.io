@@ -9,6 +9,21 @@ window.GCF_CONFIG = {
       'Siyabala wewa (ID 806115989)': 'Siyabala wewa (ID 168)',
       'Gama wewa (ID 811849571)': 'Gama wewa (ID 204)',
       'Alakolawewa Pahala wewa (ID 834413366)': 'Alakolawewa Pahala wewa (ID 310)',
-      'Buruthagala wewa (ID 765431967)': 'Buruthagala wewa (ID 11)' } },   // public GitHub repository with the photos, see js/photos.js
+      'Buruthagala wewa (ID 765431967)': 'Buruthagala wewa (ID 11)',
+      'Aluth wewa (ID 830609841)': 'Aluth wewa (ID 271)',
+      'Maha wewa (ID 818311975)': 'Maha wewa (ID 238)',
+      'Gama wewa (ID 818311045)': 'Gama wewa (ID 237)',
+      'Game wewa (ID 804198426)': 'Game wewa (ID 155)',
+      'Parewewa (ID 811525837)': 'Parewewa (ID 198)',
+      'Gamewewa (ID 811402556)': 'Gamewewa (ID 197)',
+      'Pare wewa (ID 809472386)': 'Pare wewa (ID 176)',
+      'Ehalagaha wewa (ID 832783978)': 'Ehalagaha wewa (ID 292)',
+      'Siyabala wewa (ID 802968037)': 'Siyabala wewa (ID 141)',
+      'Maha wewa (ID 830785946)': 'Maha wewa (ID 274)',
+      'Game wewa (ID 805968645)': 'Game wewa (ID 166)',
+      'Game wewa (ID 833272250)': 'Game wewa (ID 302)',
+      'Maha wewa (ID 859883884)': 'Maha wewa (ID 322)',
+      'Aluth wewa (ID 818313709)': 'Aluth wewa (ID 239)',
+      'Ehalagaha wewa (ID 859926517)': 'Ehalagaha wewa (ID 325)' } },   // public GitHub repository with the photos, see js/photos.js
   ACCESS_TABLE: 'user_dsd_access'          // columns: user_id, district, dsd (dsd = 'ALL' gives the whole district; district = 'ALL' gives everything)
 };
