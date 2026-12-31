@@ -51,10 +51,11 @@
 <div id="app" class="app" hidden>
   <div class="app-toolbar">
     <div class="seg" role="group" aria-label="What to show">
-      <label class="tog"><input type="checkbox" id="showT" checked><span class="mk mk-t"></span>Minor tanks <b id="nT"></b></label>
-      <label class="tog"><input type="checkbox" id="showA" checked><span class="mk mk-a"></span>Anicuts <b id="nA"></b></label>
+      <label class="tog"><input type="checkbox" id="showT" autocomplete="off"><span class="mkbox" data-mk="t"></span>Minor tanks <b id="nT"></b></label>
+      <label class="tog"><input type="checkbox" id="showA" autocomplete="off"><span class="mkbox" data-mk="a"></span>Anicuts <b id="nA"></b></label>
       <label class="tog"><input type="checkbox" id="showW" checked>Sub-watersheds</label>
       <label class="tog"><input type="checkbox" id="showG" checked>ASC and GND</label>
+      <label class="tog"><input type="checkbox" id="sizeCa" checked>Size by command area</label>
     </div>
     <label class="inline">Priority <select id="selBand"><option value="">All</option><option value="P1">P1 Critical</option><option value="P2">P2 High</option><option value="P3">P3 Medium</option><option value="P4">P4 Low</option></select></label>
     <label class="inline"><input type="checkbox" id="onlyFlag"> Safety flags only</label>
@@ -64,6 +65,7 @@
     <div class="mapwrap">
       <div id="map" aria-label="Map of tanks and anicuts"></div>
       <div class="legend" id="legend"></div>
+      <div class="prio" id="prio" role="group" aria-label="Priority classes"></div>
     </div>
     <aside class="side" id="side">
       <section id="listView">
@@ -74,15 +76,20 @@
     </aside>
   </main>
   <footer class="app-footer">
-    <label class="inline">Base map <select id="basemap"><option value="osm">OpenStreetMap</option><option value="sat">Satellite</option><option value="none">None</option></select></label>
+    <label class="inline">Base map <select id="basemap"><option value="osm">OpenStreetMap</option><option value="esri">Streets (Esri)</option><option value="sat">Satellite</option><option value="none">None</option></select></label>
+    <span id="baseMsg" role="status" hidden>The base map could not be loaded. Check the internet connection. Points and boundaries still work.</span>
   </footer>
 </div>
+
+<!-- 3. Page of one tank or anicut -->
+<main id="page" class="page" hidden></main>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/photos.js"></script>
+<script src="js/detail.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

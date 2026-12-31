@@ -133,6 +133,23 @@
     draw('');
   }
 
+  // ---------- popup thumbnail, and the grid on the full page ----------
+  async function first(box, r, rows, dkey) {
+    try { const f = match(r, await files(), rows, dkey).found[0]; if (f) { const im = new Image(); im.alt = `Photo of ${r.n}`; im.src = url(f.path); im.onerror = () => { box.hidden = true; }; box.append(im); } } catch { box.hidden = true; }
+  }
+  async function gallery(box, r, rows, dkey) {
+    let found;
+    try { found = match(r, await files(), rows, dkey).found; } catch (e) { box.innerHTML = '<p class="hint">The photo list could not be loaded from GitHub. Try again later.</p>'; return; }
+    const all = found.map(f => ({ p: f.path, t: category(r.k, f.file)[1] })), cats = [...new Set(all.map(x => x.t))]; let view = all;
+    box.innerHTML = `<div class="ph-tabs" role="group" aria-label="Photo category">${['', ...cats].map(c => `<button type="button" data-c="${esc(c)}">${esc(c || 'All')} (${c ? all.filter(x => x.t === c).length : all.length})</button>`).join('')}</div><div class="gal"></div>`;
+    const draw = c => {
+      view = all.filter(x => !c || x.t === c); box.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c));
+      box.querySelector('.gal').innerHTML = view.map((x, i) => `<button type="button" data-i="${i}"><img loading="lazy" decoding="async" src="${esc(url(x.p))}" alt="${esc(x.t)}, photo ${i + 1}"><em>${esc(x.t)}</em></button>`).join('');
+    };
+    box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) open(view, +b.dataset.i, r.n); else draw(b.dataset.c); };
+    draw('');
+  }
+
   // ---------- large view ----------
   let dlg;
   function open(list, i, name) {
@@ -151,5 +168,5 @@
     go(0); dlg.showModal();
   }
 
-  window.GCF_PHOTOS = { show, match, counts };
+  window.GCF_PHOTOS = { show, match, counts, first, gallery };
 })();

@@ -4,6 +4,13 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const key = v => String(v ?? '').toLowerCase().replace(/[^a-z]/g, '');
   const BAND = { P1: ['Critical', '#b42318'], P2: ['High', '#d9730d'], P3: ['Medium', '#c9a227'], P4: ['Low', '#6b8f8a'] };
+  // symbols of a tank (water held between bunds) and an anicut (circle), in a box from -1 to 1
+  const DARK = '#1d2833', ICON = {
+    t: { water: 'M-.8-.42Q-.6-.66-.4-.44T0-.44T.4-.44T.8-.42L.5.6H-.5Z', wall: 'M-1-.68H-.78L-.42.52H.42L.78-.68H1L.6.8H-.6Z' },
+    a: { water: 'M-.72 0A.72 .72 0 1 0 .72 0A.72 .72 0 1 0 -.72 0Z', wall: '' }
+  };
+  const mk = (k, c) => `<svg class="mk" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path d="${ICON[k].water}" fill="${c || '#2b7fc3'}"/><path d="${ICON[k].wall}" fill="${DARK}"/></svg>`;
+  document.querySelectorAll('[data-mk]').forEach(x => { x.innerHTML = mk(x.dataset.mk); });
   const KIND = { t: 'Minor tank', a: 'Anicut' };
   const PIL = { t: ['Dam safety', 'Operations', 'Benefit', 'Urgency and maintenance'], a: ['Headworks safety', 'Operational', 'Benefit', 'Urgency'] };
   // other spellings that may be stored in the access table
@@ -11,10 +18,11 @@
   const dkey = v => ALIAS[key(v)] || key(v);
   // camera icon after the name of a scheme that has photos
   let photoN = new Map();
+  const hidden = new Set();   // priorities switched off in the map legend
   const cam = r => { const n = photoN.get(r.id); if (!n) return ''; const t = `${n} photo${n === 1 ? '' : 's'}`; return ` <svg class="cam" viewBox="0 0 24 24" role="img" aria-label="${t}"><title>${t}</title><path fill-rule="evenodd" d="M8.5 4 7 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3L15.5 4ZM12 8.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>`; };
   let areas = [], WS = {}, GN = {}, ascs = [], gnds = [];
 
-  let D = null, mine = [], shown = [], map, dots, dsdLayer, subLayer, distLayer, ascLayer, gndLayer, gndLines, names, renderer, sel = null, bases, curBase;
+  let D = null, mine = [], shown = [], map, dots, dsdLayer, subLayer, distLayer, ascLayer, gndLayer, gndLines, names, renderer, pop = null, sel = null, bases, curBase;
 
   // ---------- login ----------
   const msg = (t, bad) => { $('loginMsg').textContent = t || ''; $('loginMsg').classList.toggle('bad', !!bad); };
@@ -47,8 +55,10 @@
     }
     msg(''); document.body.classList.remove('signed-out'); $('login').hidden = $('loading').hidden = true; $('app').hidden = false; $('account').hidden = !user.email; $('who').textContent = user.email;
     initMap();
-    fillFilters(); refresh(true);
-    window.GCF_PHOTOS.counts(D.rows, dkey).then(m => { photoN = m; drawList(true); }).catch(e => console.warn('Photo icons:', e));   // the dashboard works without them
+    $('showT').checked = $('showA').checked = false;   // points and list appear once a box is ticked
+    fillFilters(); refresh(true); route();
+    window.GCF_DETAIL.load().catch(e => console.warn(e));
+    window.GCF_PHOTOS.counts(D.rows, dkey).then(m => { photoN = m; drawList(true); route(); }).catch(e => console.warn('Photo icons:', e));   // the dashboard works without them
   }
 
   // ---------- filters: each list only holds what the account may see ----------
@@ -96,8 +106,8 @@
   const AFTER = { selDistrict: { b: '', s: '', a: '', g: '' }, selSub: {}, selASC: { g: '' }, selGND: {} };
   Object.keys(AFTER).forEach(i => $(i).onchange = () => { const w = { ...AFTER[i] }; if (i === 'selSub') { if (val('selASC') === NONE) w.a = w.g = ''; if (val('selGND') === NONE) w.g = ''; } fillFilters(w); refresh(true); });
   $('selDSD').onchange = () => pickDSD(val('selDSD'));
-  $('clearBtn').onclick = () => { $('selBand').value = ''; $('onlyFlag').checked = false; $('search').value = ''; $('showT').checked = $('showA').checked = $('showW').checked = $('showG').checked = true; fillFilters({ d: '', b: '', s: '', a: '', g: '' }); refresh(true); };
-  ['showT', 'showA', 'showW', 'showG', 'selBand', 'onlyFlag'].forEach(i => $(i).onchange = () => refresh());
+  $('clearBtn').onclick = () => { hidden.clear(); $('selBand').value = ''; $('onlyFlag').checked = false; $('search').value = ''; $('showW').checked = $('showG').checked = true; fillFilters({ d: '', b: '', s: '', a: '', g: '' }); refresh(true); };
+  ['showT', 'showA', 'showW', 'showG', 'sizeCa', 'selBand', 'onlyFlag'].forEach(i => $(i).onchange = () => refresh());
   $('search').oninput = () => refresh();
 
   function refresh(zoom) {
@@ -105,12 +115,10 @@
     const area = rowsFor(d, b, s, a, g);
     const nT = area.filter(r => r.k === 't').length, nA = area.length - nT;
     $('nT').textContent = nT; $('nA').textContent = nA;
-    shown = area.filter(r => $(r.k === 't' ? 'showT' : 'showA').checked && (!bd || r.b === bd) && (!$('onlyFlag').checked || r.fl) && (!q || `${r.no} ${r.n} ${r.gn || ''} ${r.gi ? GN[r.gi].n : ''}`.toLowerCase().includes(q)))
-      .sort((x, y) => y.f - x.f || x.n.localeCompare(y.n));
+    const pass = area.filter(r => $(r.k === 't' ? 'showT' : 'showA').checked && (!bd || r.b === bd) && (!$('onlyFlag').checked || r.fl) && (!q || `${r.no} ${r.n} ${r.gn || ''} ${r.gi ? GN[r.gi].n : ''}`.toLowerCase().includes(q)));
+    shown = pass.filter(r => !hidden.has(r.b)).sort((x, y) => y.f - x.f || x.n.localeCompare(y.n));
     $('status').textContent = [d || 'All districts', b && (WS[b] ? WS[b].n : 'Not in any sub-watershed'), s, a && (a === NONE ? 'ASC not given' : a + ' ASC'), g && (GN[g] ? GN[g].n + ' GND' : 'GND not known')].filter(Boolean).join(' › ') + `: ${nT} minor tank${nT === 1 ? '' : 's'}, ${nA} anicut${nA === 1 ? '' : 's'}`;
-    // no points on the map until an area is chosen; a search shows its matches from every district
-    const points = !!(d || b || s || q); if (!points) $('status').textContent += '. Select a district to show them on the map.';
-    closeCard(); drawList(); drawMap(zoom, area, points);
+    closeCard(); drawList(); drawLegend(tally(pass, r => r.b)); drawMap(zoom, area);
   }
 
   // ---------- list ----------
@@ -119,23 +127,27 @@
     if (!more) limit = 100;
     const by = { P1: 0, P2: 0, P3: 0, P4: 0 }; shown.forEach(r => by[r.b]++);
     $('bands').innerHTML = Object.entries(BAND).map(([k, [l, c]]) => `<div><b>${by[k]}</b><span><i style="background:${c}"></i>${k} ${l}</span></div>`).join('');
-    $('list').innerHTML = (shown.length ? `<p class="hint">${shown.length} schemes, highest priority first</p>` : '<p class="empty">No scheme matches these filters.</p>') +
-      shown.slice(0, limit).map((r, i) => `<button type="button" class="row" data-i="${i}"><span class="mk mk-${r.k}" style="--mc:${BAND[r.b][1]}"></span><span class="row-main"><b>${esc(r.n)}${cam(r)}</b><small>${KIND[r.k]} ${esc(r.no)} · ${esc([r.s, r.gi ? GN[r.gi].n : r.gn].filter(Boolean).join(', ') || 'DSD not recorded')}</small>${r.fl ? `<small class="flag">${esc(r.fl.join('; '))}</small>` : ''}</span><span class="row-score"><b>${r.f.toFixed(1)}</b><small>${r.b}</small></span></button>`).join('') +
+    $('list').innerHTML = (shown.length ? `<p class="hint">${shown.length} schemes, highest priority first</p>` : `<p class="empty">${$('showT').checked || $('showA').checked ? 'No scheme matches these filters.' : 'Tick <b>Minor tanks</b> or <b>Anicuts</b> above the map to show them.'}</p>`) +
+      shown.slice(0, limit).map((r, i) => `<button type="button" class="row" data-i="${i}" data-id="${esc(r.id)}">${mk(r.k, BAND[r.b][1])}<span class="row-main"><b>${esc(r.n)}${cam(r)}</b><small>${KIND[r.k]} ${esc(r.no)} · ${esc([r.s, r.gi ? GN[r.gi].n : r.gn].filter(Boolean).join(', ') || 'DSD not recorded')}</small>${r.fl ? `<small class="flag">${esc(r.fl.join('; '))}</small>` : ''}</span><span class="row-score"><b>${r.f.toFixed(1)}</b><small>${r.b}</small></span></button>`).join('') +
       (shown.length > limit ? `<button type="button" class="button more" id="more">Show more (${shown.length - limit} left)</button>` : '');
     if (!more) $('side').scrollTop = 0;
   }
   $('list').onclick = e => { if (e.target.id === 'more') { limit += 200; return drawList(true); } const b = e.target.closest('.row'); if (b) openCard(shown[+b.dataset.i], true); };
 
   // ---------- scorecard ----------
+  function marksTable(r) {
+    const items = D.items[r.k === 't' ? 'tank' : 'anicut'];
+    let last = ''; const PN = { P1: 'Pillar 1', P2: 'Pillar 2.1', P22: 'Pillar 2.2', P3: 'Pillar 3', P4: 'Pillar 4' };
+    const crit = items.map((it, i) => { const [raw, max, ans] = r.it[i]; const h = it[1] !== last ? `<tr class="ph"><td colspan="3">${PN[last = it[1]]}</td></tr>` : ''; return `${h}<tr><td>${esc(it[2])}<small>${esc(ans === '' || ans == null ? 'not answered' : String(ans).replace(/_/g, ' '))}</small></td><td>${+raw.toFixed(1)}</td><td>${+max.toFixed(1)}</td></tr>`; }).join('');
+    return `<details><summary>Marks for each criterion</summary><table><thead><tr><th>Criterion and answer</th><th>Marks</th><th>Max</th></tr></thead><tbody>${crit}</tbody></table></details>`;
+  }
   let backTo = 0;
   function openCard(r, pan) {
     if (!$('listView').hidden) backTo = $('side').scrollTop;
-    const items = D.items[r.k === 't' ? 'tank' : 'anicut'], nk = mine.filter(x => x.k === r.k && x.s === r.s && x.d === r.d).sort((x, y) => x.r - y.r);
+    const nk = mine.filter(x => x.k === r.k && x.s === r.s && x.d === r.d).sort((x, y) => x.r - y.r);
     const total = D.rows.filter(x => x.k === r.k).length;
     const facts = [['ID', r.no], ['District', r.d], ['DSD', r.s || 'Not recorded'], ['Sub-watershed', r.w ? `${WS[r.w].n} (${r.w})` : 'None at this GPS point'], ['River basin', r.w && WS[r.w].b], ['ASC', r.a], ['GND (from GPS)', r.gi && `${GN[r.gi].n} ${GN[r.gi].no}`], ['GN division recorded', r.gn], ['ASC recorded', r.asc], ['Cascade', r.cas], ['Farmer organisation', r.fo], ['Command area', r.ca != null ? r.ca + ' ac' : ''], ['Farmer families', r.ff], ['Sluices', r.sl], ['Type of control', r.ty], ['Surveyed', r.dt]].filter(x => x[1] != null && x[1] !== '');
-    let last = ''; const PN = { P1: 'Pillar 1', P2: 'Pillar 2.1', P22: 'Pillar 2.2', P3: 'Pillar 3', P4: 'Pillar 4' };
-    const crit = items.map((it, i) => { const [raw, max, ans] = r.it[i]; const h = it[1] !== last ? `<tr class="ph"><td colspan="3">${PN[last = it[1]]}</td></tr>` : ''; return `${h}<tr><td>${esc(it[2])}<small>${esc(ans === '' || ans == null ? 'not answered' : String(ans).replace(/_/g, ' '))}</small></td><td>${+raw.toFixed(1)}</td><td>${+max.toFixed(1)}</td></tr>`; }).join('');
-    $('cardView').innerHTML = `<button type="button" class="button back" id="back">← Back to list</button>
+    $('cardView').innerHTML = `<button type="button" class="button back" id="back">← Back to list</button> <button type="button" class="button button-main" id="toPage">Open full page →</button>
       <h2>${esc(r.n)}</h2><p class="hint">${KIND[r.k]}</p>
       <div class="score"><b>${r.f.toFixed(1)}</b><div><span class="chip" style="background:${BAND[r.b][1]}">${r.b} ${BAND[r.b][0]}</span><small>${r.s ? `Rank ${nk.indexOf(r) + 1} of ${nk.length} in ${esc(r.s)} · ` : ''}${r.r} of ${total} in the register</small></div></div>
       ${r.fl ? `<p class="flag">Safety: ${esc(r.fl.join('; '))}</p>` : ''}
@@ -144,37 +156,76 @@
       <dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       ${r.ck ? `<div class="checks"><b>Check this record</b><ul>${r.ck.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
       ${r.g ? `<p><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r.g[0]},${r.g[1]}">Open in Google Maps</a></p>` : ''}
-      <details><summary>Marks for each criterion</summary><table><thead><tr><th>Criterion and answer</th><th>Marks</th><th>Max</th></tr></thead><tbody>${crit}</tbody></table></details>`;
-    $('listView').hidden = true; $('cardView').hidden = false; $('side').scrollTop = 0; $('back').onclick = closeCard;
+      ${marksTable(r)}`;
+    $('listView').hidden = true; $('cardView').hidden = false; $('side').scrollTop = 0; $('back').onclick = closeCard; $('toPage').onclick = () => goPage(r); if (pop) map.closePopup(pop);
     window.GCF_PHOTOS.show($('photos'), r, D.rows, dkey);
     if (sel) sel.remove();
     if (r.g) { sel = L.circleMarker(r.g, { radius: 13, color: '#1a5fb4', weight: 3, fill: false, interactive: false }).addTo(map); if (pan) map.setView(r.g, Math.max(map.getZoom(), 13), { animate: false }); }
   }
+  // ---------- click on a point: popup, then the full page (js/detail.js) ----------
+  const ctx = {
+    BAND, photoN: r => photoN.get(r.id) || 0, gnd: r => r.gi ? GN[r.gi].n : '', ws: r => r.w ? `${WS[r.w].n} (${WS[r.w].b})` : '',
+    total: r => D.rows.filter(x => x.k === r.k).length, marks: marksTable,
+    rank: r => { if (!r.s) return ''; const l = mine.filter(x => x.k === r.k && x.s === r.s && x.d === r.d).sort((x, y) => x.r - y.r); return `, ${l.indexOf(r) + 1} of ${l.length} in ${esc(r.s)}`; },
+    base: () => { const b = $('basemap').value; return b === 'none' ? null : L.tileLayer(bases[b]._url, bases[b].options); },
+    neighbours: r => mine.filter(x => x !== r && x.g && Math.abs(x.g[0] - r.g[0]) < 0.05 && Math.abs(x.g[1] - r.g[1]) < 0.05),
+    photos: (el, r) => window.GCF_PHOTOS.gallery(el, r, D.rows, dkey), back: () => { location.hash = '#/'; }, go: r => goPage(r)
+  };
+  function openPopup(r) {
+    closeCard();
+    const i = shown.indexOf(r); if (i >= limit) { limit = i + 50; drawList(true); }
+    document.querySelectorAll('.row.on').forEach(x => x.classList.remove('on'));
+    const row = document.querySelector(`.row[data-id="${r.id}"]`); if (row) { row.classList.add('on'); if (matchMedia('(min-width: 861px)').matches) row.scrollIntoView({ block: 'nearest' }); }
+    const box = document.createElement('div');
+    const fill = () => { box.innerHTML = window.GCF_DETAIL.popup(r, ctx); box.querySelector('[data-page]').onclick = () => goPage(r); const ph = box.querySelector('.pp-ph'); if (ph) window.GCF_PHOTOS.first(ph, r, D.rows, dkey); };
+    fill();
+    const p = L.popup({ maxWidth: 280, minWidth: 250, offset: [0, -4], autoPanPaddingTopLeft: [50, 56], autoPanPaddingBottomRight: [12, 12] }).setLatLng(r.g).setContent(box).openOn(map); pop = p;
+    const ring = sel = L.circleMarker(r.g, { radius: 15, color: '#1a5fb4', weight: 3, fill: false, interactive: false }).addTo(map);
+    p.on('remove', () => { ring.remove(); if (sel === ring) sel = null; if (pop === p) pop = null; document.querySelectorAll('.row.on').forEach(x => { if (x.dataset.id === r.id) x.classList.remove('on'); }); });
+    if (!window.GCF_DETAILS) window.GCF_DETAIL.load().then(() => { fill(); p.update(); }).catch(e => { box.querySelector('p').textContent = e.message; });
+  }
+  // the page has its own address (#/tank/ID or #/anicut/ID), so the Back button and shared links work
+  const slug = r => `#/${r.k === 't' ? 'tank' : 'anicut'}/${encodeURIComponent(r.no)}${mine.filter(x => x.k === r.k && x.no === r.no).length > 1 ? '~' + r.id.slice(0, 8) : ''}`;
+  function goPage(r) { if (location.hash === slug(r)) route(); else location.hash = slug(r); }
+  async function route() {
+    if (!D || !map) return;
+    const m = /^#\/(tank|anicut)\/([^~]+)(?:~(\w+))?$/.exec(location.hash), r = m && mine.find(x => x.k === m[1][0] && x.no === decodeURIComponent(m[2]) && (!m[3] || x.id.startsWith(m[3])));
+    if (!r) { if (!$('page').hidden) { window.GCF_DETAIL.close(); $('page').hidden = true; $('page').innerHTML = ''; $('app').hidden = false; document.body.classList.remove('on-page'); map.invalidateSize(); } return; }
+    try { await window.GCF_DETAIL.load(); } catch (e) { alert(e.message); return; }
+    $('app').hidden = true; $('page').hidden = false; document.body.classList.add('on-page'); window.GCF_DETAIL.page($('page'), r, { ...ctx, list: shown.includes(r) ? shown : mine.filter(x => x.k === r.k).sort((x, y) => x.r - y.r) }); window.scrollTo(0, 0);
+  }
+  addEventListener('hashchange', route);
+  addEventListener('keydown', e => {
+    if ($('page').hidden || document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || (e.target.closest && e.target.closest('.leaflet-container'))) return;
+    if (e.key === 'Escape') location.hash = '#/';
+    const b = { ArrowLeft: '-1', ArrowRight: '1' }[e.key]; if (b) $('page').querySelector(`[data-go="${b}"]`).click();
+  });
+
   function closeCard() { if (sel) { sel.remove(); sel = null; } if ($('cardView').hidden) return; $('cardView').hidden = true; $('listView').hidden = false; $('side').scrollTop = backTo; }
 
   // ---------- map ----------
-  // badges: a tank is a hexagon with a water bowl, an anicut a rounded square with a weir; the fill is the priority colour
-  // they shrink when zoomed out, where the picture inside is left out. Drawn in units of the radius and kept inside it: Leaflet clears only that box when it redraws. Same pictures as .mk-t and .mk-a in gcf.css
-  const badgeSize = z => z <= 10 ? 5 : z === 11 ? 7 : z === 12 ? 8 : 10;
-  const wave = (c, y) => { c.moveTo(-0.5, y); c.quadraticCurveTo(-0.25, y - 0.24, 0, y); c.quadraticCurveTo(0.25, y + 0.24, 0.5, y); };
-  const badge = (outline, picture) => L.CircleMarker.extend({
-    _project() { this._radius = badgeSize(Math.round(this._map.getZoom())); L.CircleMarker.prototype._project.call(this); },
-    _updatePath() {
-      const r = this._renderer, c = r._ctx, p = this._point, u = this._radius; if (!r._drawing || this._empty()) return;
-      c.save(); c.translate(p.x, p.y); c.scale(u, u); c.beginPath(); outline(c); c.closePath(); c.restore(); r._fillStroke(c, this);
-      if (u < 7) return;
-      c.save(); c.translate(p.x, p.y); c.scale(u, u); c.globalAlpha = 1; c.fillStyle = c.strokeStyle = '#fff'; c.lineWidth = 0.17; c.lineCap = 'round'; picture(c); c.restore();
-    }
-  });
-  const Tank = badge(c => [[-1, 0], [-0.52, -0.88], [0.52, -0.88], [1, 0], [0.52, 0.88], [-0.52, 0.88]].forEach(([x, y]) => c.lineTo(x, y)),
-    c => { c.beginPath(); c.arc(0, 0.02, 0.55, 0, Math.PI); c.fill(); c.beginPath(); wave(c, -0.32); c.stroke(); });
-  const Anicut = badge(c => { const h = 0.88, k = 0.3; c.moveTo(0, -h); c.arcTo(h, -h, h, h, k); c.arcTo(h, h, -h, h, k); c.arcTo(-h, h, -h, -h, k); c.arcTo(-h, -h, h, -h, k); },
-    c => { c.fillRect(-0.58, -0.46, 1.16, 0.32); c.fillRect(-0.58, -0.2, 0.24, 0.3); c.fillRect(0.34, -0.2, 0.24, 0.3); c.beginPath(); wave(c, 0.42); c.stroke(); });
+  // map symbols: the same drawings as in the list and the toolbar (ICON)
+  // The size follows the command area, as in the Matale Anicut Web GIS, and is smaller when zoomed out. Kept inside the radius: Leaflet clears only that box when it redraws.
+  const pointSize = r => $('sizeCa').checked ? 6.5 + 6 * Math.sqrt(Math.min(parseFloat(r.ca) || 0, 150) / 150) : 8.5;
+  const symbol = k => { const all = new Path2D(ICON[k].water + ICON[k].wall), water = new Path2D(ICON[k].water), wall = new Path2D(ICON[k].wall);
+    return L.CircleMarker.extend({
+      _project() { const z = this._map.getZoom(); this._radius = this.options.size * (z <= 9 ? 0.72 : z <= 11 ? 0.88 : 1.1); L.CircleMarker.prototype._project.call(this); },
+      _updatePath() {
+        const r = this._renderer, c = r._ctx, p = this._point, u = this._radius; if (!r._drawing || this._empty()) return;
+        c.save(); c.translate(p.x, p.y); c.scale(u, u); c.globalAlpha = 1; c.lineJoin = 'round';
+        c.strokeStyle = '#fff'; c.lineWidth = 3 / u; c.stroke(all);
+        c.fillStyle = this.options.fillColor; c.fill(water); c.fillStyle = DARK; c.fill(wall); c.restore();
+      }
+    }); };
+  const Tank = symbol('t'), Anicut = symbol('a');
   function initMap() {
     map = L.map('map', { zoomControl: true }).setView([7.75, 80.7], 9); map.createPane('dots').style.zIndex = 410; renderer = L.canvas({ padding: 0.3, pane: 'dots' });
-    bases = { osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }), sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagery © Esri' }) };
-    curBase = bases.osm.addTo(map); map.attributionControl.addAttribution('Boundary layers: GCF Knuckles project');
-    $('basemap').onchange = e => { if (curBase) curBase.remove(); curBase = bases[e.target.value]; if (curBase) curBase.addTo(map).bringToBack(); };
+    // OpenStreetMap refuses a page opened as a file from the computer (it has no web address), so that option is left out there and Esri streets are used
+    const isFile = location.protocol === 'file:'; if (isFile) $('basemap').querySelector('[value=osm]').remove();
+    bases = { esri: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, maxZoom: 19, attribution: 'Street map © Esri and its data providers' }), osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }), sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagery © Esri' }) };
+    $('basemap').value = isFile ? 'esri' : 'osm'; curBase = bases[$('basemap').value].addTo(map);
+    Object.values(bases).forEach(l => l.on('tileerror', () => { $('baseMsg').hidden = false; }).on('tileload', () => { $('baseMsg').hidden = true; })); map.attributionControl.addAttribution('Boundary layers: GCF Knuckles project');
+    $('basemap').onchange = e => { $('baseMsg').hidden = true; if (curBase) curBase.remove(); curBase = bases[e.target.value]; if (curBase) curBase.addTo(map).bringToBack(); };
     L.control.scale({ imperial: false }).addTo(map);
     map.createPane('ws').style.zIndex = 390; map.getPane('ws').style.pointerEvents = 'none'; names = L.layerGroup().addTo(map);
     subLayer = L.geoJSON(D.sub, { interactive: false, pane: 'ws' });
@@ -203,9 +254,15 @@
     map.on('zoomend', declutter);
     map.on('mouseout', () => { tip.remove(); tipFor = null; });
     dots = L.layerGroup().addTo(map);
-    $('legend').innerHTML = Object.entries(BAND).map(([k, [l, c]]) => `<span><i style="background:${c}"></i>${k} ${l}</span>`).join('') + '<span><span class="mk mk-t"></span>Tank</span><span><span class="mk mk-a"></span>Anicut</span><span><i class="ln ln-t"></i>District</span><span><i class="ln ln-d"></i>DSD</span><span><i class="ln ln-w"></i>Sub-watershed</span><span><i class="ln ln-a"></i>ASC</span><span><i class="ln ln-g"></i>GND</span>';
+    $('legend').innerHTML = `<span>${mk('t')}Tank</span><span>${mk('a')}Anicut</span>` + '<span><i class="ln ln-t"></i>District</span><span><i class="ln ln-d"></i>DSD</span><span><i class="ln ln-w"></i>Sub-watershed</span><span><i class="ln ln-a"></i>ASC</span><span><i class="ln ln-g"></i>GND</span>';
     new ResizeObserver(() => map.invalidateSize()).observe($('map'));
   }
+  // priority legend with counts: click a class to hide or show it, on the map and in the list
+  function drawLegend(n) {
+    $('prio').hidden = !$('showT').checked && !$('showA').checked;
+    $('prio').innerHTML = '<h3>Priority</h3>' + Object.entries(BAND).map(([k, [l, c]]) => `<button type="button" data-b="${k}" aria-pressed="${!hidden.has(k)}" title="Click to hide or show"><i style="background:${c}"></i><span>${k} ${l}</span><b>${n[k] || 0}</b></button>`).join('') + (hidden.size ? '<button type="button" class="all" data-b="">Show all</button>' : '');
+  }
+  $('prio').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.b; if (!k) hidden.clear(); else if (!hidden.delete(k)) hidden.add(k); refresh(); };
   // names that would cover another name are hidden until there is room for them
   function declutter() {
     const kept = [];
@@ -225,7 +282,8 @@
     }));
     return { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: lines } };
   }
-  function drawMap(zoom, area, points) {
+  function drawMap(zoom, area) {
+    if (pop) map.closePopup(pop);
     const d = val('selDistrict'), s = val('selDSD'), b = val('selSub'), a = val('selASC'), g = val('selGND'), B = {};
     const grow = (k, l) => { (B[k] = B[k] || L.latLngBounds([])).extend(l.getBounds()); };
     const label = (at, t, c) => L.tooltip({ permanent: true, direction: 'center', className: 'ws-name ' + c, offset: [0, 0] }).setLatLng(at).setContent(esc(t)).addTo(names);
@@ -247,11 +305,13 @@
     subLayer.eachLayer(l => { if (l.feature.properties.id === b) grow('sub', l); });
     ascLayer.eachLayer(l => { if (a && l.feature.properties.n === a && l.feature.properties.s === s) grow('asc', l); });
     gndLayer.eachLayer(l => { if (String(l.feature.properties.id) === g) grow('gnd', l); });
+    // nothing chosen: zoom to the surveyed points, not to districts without any
+    if (!d && !b && !s) { const g0 = area.filter(r => r.g).map(r => r.g); if (g0.length) B.area = L.latLngBounds(g0); }
     const bounds = B.gnd || B.asc || B.dsd || B.sub || B.area || L.latLngBounds([]);
     distLayer.forEach(g => g.eachLayer(l => l.setStyle({ opacity: !d || l.feature.properties.d === d ? 1 : 0.25 })));
     dots.clearLayers();
-    if (points) shown.slice().reverse().forEach(r => { if (!r.g) return; const o = { renderer, radius: 6, color: '#fff', weight: 1, fillColor: BAND[r.b][1], fillOpacity: 0.95 };
-      new (r.k === 't' ? Tank : Anicut)(r.g, o).bindTooltip(() => `${esc(r.n)}${cam(r)} · ${r.f.toFixed(1)}`).on('click', e => { L.DomEvent.stop(e); openCard(r); }).addTo(dots); });
+    shown.slice().reverse().forEach(r => { if (!r.g) return; const o = { renderer, size: pointSize(r), radius: 8, color: '#fff', weight: 2, fillColor: BAND[r.b][1], fillOpacity: 0.95 };
+      new (r.k === 't' ? Tank : Anicut)(r.g, o).bindTooltip(() => `${esc(r.n)}${cam(r)} · ${r.f.toFixed(1)}`).on('click', e => { L.DomEvent.stop(e); openPopup(r); }).addTo(dots); });
     if (zoom && bounds.isValid()) map.fitBounds(bounds, { padding: [18, 18], maxZoom: 15, animate: false });
     declutter();
   }
