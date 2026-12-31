@@ -1,22 +1,22 @@
 ﻿register,rank,scheme,DSD,ASC recorded,ASC used,why
 tank,31,Rabawala,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
-tank,188,pihilleyaya wawa,Pallepola,Pallepola all,Pallepola,GPS point is in GND Lenawala (Galewela)
-tank,211,Mahawawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
-tank,226,Kadadeka wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
-tank,227,Pissige wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
-tank,325,Game wewa,Naula,Pahala diggala,,GPS point is in GND Pahala Diggala (Galewela)
-tank,477,Kirimatiya wewa,Wilgamuwa,Hettipola,Hettipola,GPS point is outside the GND layer
-tank,500,Kotakichcha wawa,Dambulla,Kibissa,Dambulla,"ASC recorded as Kibissa, but the GPS point is in Dambulla"
-tank,570,Ihala wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
-tank,576,Rangirigama wewa,Dambulla,Dambulla,Kibissa,"ASC recorded as Dambulla, but the GPS point is in Kibissa"
-tank,611,Habarala gaha ala wewa,Laggala,Laggala pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
-tank,618,Tubara wewa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
-tank,681,Kuda wewa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,186,pihilleyaya wawa,Pallepola,Pallepola all,Pallepola,GPS point is in GND Lenawala (Galewela)
+tank,208,Mahawawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,222,Kadadeka wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,223,Pissige wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,321,Game wewa,Naula,Pahala diggala,,GPS point is in GND Pahala Diggala (Galewela)
+tank,472,Kirimatiya wewa,Wilgamuwa,Hettipola,Hettipola,GPS point is outside the GND layer
+tank,495,Kotakichcha wawa,Dambulla,Kibissa,Dambulla,"ASC recorded as Kibissa, but the GPS point is in Dambulla"
+tank,563,Ihala wawa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,569,Rangirigama wewa,Dambulla,Dambulla,Kibissa,"ASC recorded as Dambulla, but the GPS point is in Kibissa"
+tank,601,Habarala gaha ala wewa,Laggala,Laggala pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
+tank,608,Tubara wewa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
+tank,661,Kuda wewa,Galewela,Galewela,Dewahuwa,"ASC recorded as Galewela, but the GPS point is in Dewahuwa"
 anicut,12,Illukkotuwa koswela amuna,Laggala,Laggala Pallegama,Illukkubura,"ASC recorded as Laggala Pallegama, but the GPS point is in Illukkubura"
 anicut,22,Alehena Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Rattota (Rattota)
-anicut,44,Gedarakubura Amuna 00,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Kandenuwara East (Rattota)
-anicut,51,Narangolla Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Dorakumbura (Matale)
-anicut,54,Appurala gamaralalage amuna අප්පුරාල ගමරාලලාගේ අමුන,Rattota,Raththota,Weragama,"ASC recorded as Rattota, but the GPS point is in Weragama"
+anicut,45,Gedarakubura Amuna 00,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Kandenuwara East (Rattota)
+anicut,52,Narangolla Amuna,Ambanganga,Hunuketaela,Hunuketa Ela,GPS point is in GND Dorakumbura (Matale)
+anicut,55,Appurala gamaralalage amuna අප්පුරාල ගමරාලලාගේ අමුන,Rattota,Raththota,Weragama,"ASC recorded as Rattota, but the GPS point is in Weragama"
 anicut,74,Paragaha Alla Amuna,Rattota,Weragama,Bandarapola,"ASC recorded as Weragama, but the GPS point is in Bandarapola"
 anicut,95,Gedarawela Amuna,Ukuwela,Ukuwela,Elkaduwa,"ASC recorded as Ukuwela, but the GPS point is in Elkaduwa"
 anicut,105,Amuna hena amuna අමුන හේන අමුන,Rattota,Raththota,Rattota,GPS point is in GND Sirangahawatta (Ambanganga)

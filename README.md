@@ -7,6 +7,10 @@
 
 DSD spellings were standardised for the filter. Every change is listed in `setup/dsd-name-corrections.csv`. Scores and ranks come from the two offline registers' own default scoring; edits saved in someone's browser are not included.
 
+**Matale tanks.** The 335 Matale tanks follow `EXCELS/TANKS/Matale_with_catchment_tanks_data.xlsx` (gcfknucklesiwmi01-netizen/Tanks_Anicuts_Data, 30 Dec 2026): the ID is its `tank_id`, and names and recorded ASCs are as written there. 20 earlier submissions that are not in that file were removed: see `setup/matale-tanks-removed.csv`. Scores did not change; tank ranks were renumbered. The Excel is not read live: if it changes, `data/schemes.js` must be updated.
+
+**Matale anicuts.** The 931 anicuts follow `EXCELS/ANICUTS/Matale_Anicuts_data.xlsx` (same repository, 31 Dec 2026): the ID is its `Anicut ID No.`. Against the earlier register one name was corrected (ID 91) and one flood damage answer was added (ID 810, score 80.41 to 85.41). The Excel is not read live: if it changes, `data/schemes.js` must be updated.
+
 **ASC and GND (Matale only).** GNDs and their ASCs come from `Matale_ASC_GND.geojson`. `Matale_ASC.geojson` misses 5 of its 23 ASCs (Hettipola, Hattota Amuna, Weragama, Thenna, Walawela), so ASC outlines are the GNDs merged by ASC, and that layer is only used to fill GNDs without an ASC: see `setup/gnd-without-asc.csv`. Tanks and anicuts get their GND from the GPS point, and their ASC from that GND: differences from the survey are in `setup/scheme-asc-check.csv`.
 
 Districts, DSDs and sub-watersheds come from `District_DSD.geojson` and `KN_SubWatersheds.geojson` (gcfknuckles-dbms/KN_DBMS, 29 Dec 2026), simplified for display and stored inside `data/schemes.js`. Schemes were matched on the full-detail layers. If those layers change, `data/schemes.js` must be rebuilt.

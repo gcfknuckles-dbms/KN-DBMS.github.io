@@ -1,0 +1,21 @@
+﻿record id,old ID,scheme,DSD,latitude,longitude,surveyed
+1a9b7bf4-6a63-43ca-a55f-edba346a6c87,3,BURUTHAGALA WEWA,Wilgamuwa,7.548857,80.962568,2026-05-29
+e8b0d49f-9cc0-48f7-b090-c1440aeeb4ed,5,Buruthagala wewa,Wilgamuwa,7.548784,80.962547,2026-05-29
+57ac3268-340d-4f8e-8047-35a13da29fc9,4,Buruthagala wewa,Wilgamuwa,7.548389,80.962559,2026-05-29
+06fb2e7c-b297-452e-b3a9-e67f20085683,4,Buruthugala,Wilgamuwa,7.548781,80.962541,2026-05-29
+aced59b1-fe3b-4fb6-92de-c23b4ecd9a49,2,Egodadewagiriya ihala wewa,Wilgamuwa,7.545319,80.944938,2026-05-29
+b4c41014-5a20-4672-8196-7c5fe079780a,2,EGODA DEVAGIRI IHALA WEWA,Wilgamuwa,7.545252,80.944857,2026-05-29
+1b570d6f-e57b-422e-a816-60528d5ae918,2,Egodafewage ihala wawa,Wilgamuwa,7.545177,80.944794,2026-05-29
+94d0b53e-aabd-43b0-8825-ff10eb1e8a21,1,Egoda devagiriya Kuda Wewa,Wilgamuwa,7.545521,80.940588,2026-05-29
+cc7274a9-b33b-46c2-8705-8d4a392e87e3,1,Egodadewagiriya kudawewa,Wilgamuwa,7.545341,80.940834,2026-05-29
+a2f5c6c1-0654-41ac-858e-da50e44734f5,1,Egoda dewage kuda wewa,Wilgamuwa,7.545497,80.94058,2026-05-29
+b4477446-13ab-4302-84e7-d56f03bbca68,3,Patheligala wewa,Wilgamuwa,7.545824,80.949232,2026-05-29
+dd910c61-b453-4dc7-a341-29f70712bec4,2,Egoda Dewagiriya ihala wewa,Wilgamuwa,7.522352,80.969666,2026-05-29
+39b873f1-e451-4fca-ace5-0fafc9bce1e5,1,Egodadewagiri kuda wewa,Wilgamuwa,7.545536,80.940582,2026-05-29
+cc9a39c1-9938-4c9e-b9d7-2c4bfe761013,1,Alakolawewa Pahala wewa,Dambulla,7.901491,80.780298,2026-08-05
+02108191-5490-4537-87d6-e03a9d9df5c4,3,Pethaligala wewa,Wilgamuwa,7.54585,80.949226,2026-05-29
+3cf66a0d-1dfb-45c6-88c7-3ace47efe81b,3,PATALIGALA WEWA,Wilgamuwa,7.545839,80.949193,2026-05-29
+c293ee71-2ec0-4d19-8cdd-5c2413dd4ba4,2,Egodadewage ihala wewa,Wilgamuwa,7.544946,80.944684,2026-05-29
+8dcb1484-1a7c-4415-b943-0f9fb5621b23,3,Pethili gala wewa,Wilgamuwa,7.545887,80.94916,2026-05-31
+dcc2c15b-3156-43d4-b87c-2bee1fe3e684,1,Egoda dewa giriya,Wilgamuwa,7.521626,80.966902,2026-05-29
+d2d0bffa-c45b-4849-b008-9fe4fda57fd1,0,Wilgamuwa aluth wawa,Wilgamuwa,7.523049,80.943245,2026-05-28
