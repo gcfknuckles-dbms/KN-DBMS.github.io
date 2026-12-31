@@ -4,6 +4,6 @@ window.GCF_CONFIG = {
   SUPABASE_URL: 'https://clkaxpcfxtkolomfrvyx.supabase.co',
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsa2F4cGNmeHRrb2xvbWZydnl4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMTU4MzMsImV4cCI6MjA4OTg5MTgzM30.3SyRYu784Q8gwIODOLjTDZqaFMz36TEMpazgRz85NTs',
   PHOTOS: { REPO: 'gcfknucklesiwmi01-netizen/Tanks_Anicuts_Data', BRANCH: 'main',
-    RENAMED: { 'Gulweta gahpu ela Amuna': 'Galweta gahpu ela Amuna' } },   // public GitHub repository with the photos, see js/photos.js
+    RENAMED: { 'Gulweta gahpu ela Amuna': 'Galweta gahpu ela Amuna', 'Wara wewa (ID 819527551)': 'Wara wewa (ID 244)' } },   // public GitHub repository with the photos, see js/photos.js
   ACCESS_TABLE: 'user_dsd_access'          // columns: user_id, district, dsd (dsd = 'ALL' gives the whole district; district = 'ALL' gives everything)
 };

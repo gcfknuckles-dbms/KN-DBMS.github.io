@@ -59,6 +59,8 @@
   // An ID in the folder name decides; otherwise the name must fit one scheme only, so no photo is shown on the wrong one
   const RENAMED = Object.fromEntries(Object.entries((C && C.RENAMED) || {}).map(([a, b]) => [nkey(a), b]));
   const words = v => String(v ?? '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+  // a register name in English and Sinhala is also known by either part: "Kadigamuwa Wewa කඩිගමුව වැව" = "Kadigamuwa Wewa" = "කඩිගමුව වැව"
+  const parts = n => { const m = /^([^\p{Script=Sinhala}]*[a-z][^\p{Script=Sinhala}]*)(\p{Script=Sinhala}.*)$/iu.exec(n) || /^([^a-z]*\p{Script=Sinhala}[^a-z]*)([a-z].*)$/iu.exec(n); return m ? [nkey(m[1]), nkey(m[2])] : []; };
   // every photo is given to its scheme once, for all schemes together; kept until the list of files changes
   let sorted = null;
   function sortAll(list, rows, dkey) {
@@ -71,7 +73,9 @@
       const rec = all.filter(x => f === nkey(x.n) + nkey(x.id.slice(0, 8))); if (rec.length) return rec;
       const id = all.filter(x => f === nkey(x.n) + 'id' + nkey(x.no)); if (id.length) return pick(id);
       const same = narrow(pick(all.filter(x => f === nkey(x.n))), x => words(x.n) === words(name)); if (same.length === 1) return same;   // "Amuna hena" and "Amunahena" are two schemes
-      const no = pick(all.filter(x => f === nkey(x.n) + nkey(x.no) || f === nkey(x.no) + nkey(x.n))); return no.length ? no : same;
+      const no = pick(all.filter(x => f === nkey(x.n) + nkey(x.no) || f === nkey(x.no) + nkey(x.n))); if (no.length || same.length) return no.length ? no : same;
+      const part = all.filter(x => parts(x.n).includes(f)); if (part.length) return pick(part);
+      return pick(all.filter(x => parts(x.n).some(h => f === h + 'id' + nkey(x.no) || f === h + nkey(x.no))));
     };
     list.forEach(([path, sha, size]) => {
       const p = place(path); if (!p) return;
