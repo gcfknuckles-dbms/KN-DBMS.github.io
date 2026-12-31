@@ -71,35 +71,35 @@
   const has = (id, v) => [...$(id).options].some(o => o.value === v);
   function put(id, html, want) { const el = $(id); el.innerHTML = html; el.disabled = el.options.length < 2; el.value = has(id, want) ? want : el.options[0].value; }
   const groups = (list, g, o) => uniq(list.map(g)).sort(az).map(k => `<optgroup label="${esc(k)}">${list.filter(x => g(x) === k).map(o).join('')}</optgroup>`).join('');
-  const rowsFor = (d, b, s, a, g) => mine.filter(r => (!d || r.d === d) && (!b || (r.w || NONE) === b) && (!s || r.s === s) && (!a || (r.a || NONE) === a) && (!g || String(r.gi || NONE) === g));
-  function fillFilters(w = {}) {
-    const cur = { d: val('selDistrict'), b: val('selSub'), s: val('selDSD'), a: val('selASC'), g: val('selGND'), ...w };
+  const rowsFor = (d, b, s, a, g, from = mine) => from.filter(r => (!d || r.d === d) && (!b || (r.w || NONE) === b) && (!s || r.s === s) && (!a || (r.a || NONE) === a) && (!g || String(r.gi || NONE) === g));
+  function fillFilters(w = {}, P = 'sel', from = mine) {
+    const cur = { d: val(P + 'District'), b: val(P + 'Sub'), s: val(P + 'DSD'), a: val(P + 'ASC'), g: val(P + 'GND'), ...w };
     // District
-    const ds = uniq(areas.map(a => a.d)).sort(az); let n = tally(mine, r => r.d);
-    put('selDistrict', (ds.length > 1 ? '<option value="">All districts</option>' : '') + ds.map(x => opt(x, x, n[x] || 0)).join(''), cur.d);
-    const d = val('selDistrict'), inD = areas.filter(a => !d || a.d === d);
+    const ds = uniq(areas.map(a => a.d)).sort(az); let n = tally(from, r => r.d);
+    put(P + 'District', (ds.length > 1 ? '<option value="">All districts</option>' : '') + ds.map(x => opt(x, x, n[x] || 0)).join(''), cur.d);
+    const d = val(P + 'District'), inD = areas.filter(a => !d || a.d === d);
     // Sub-watershed
-    let rows = rowsFor(d); n = tally(rows, r => r.w || NONE);
+    let rows = rowsFor(d, '', '', '', '', from); n = tally(rows, r => r.w || NONE);
     const ws = uniq([...inD.flatMap(a => a.w), ...rows.map(r => r.w).filter(Boolean)]).map(i => WS[i]).sort((x, y) => az(x.n, y.n));
-    put('selSub', '<option value="">All sub-watersheds</option>' + groups(ws, x => x.b, x => opt(x.id, x.n, n[x.id] || 0)) + (n[NONE] ? opt(NONE, 'Not in any sub-watershed', n[NONE]) : ''), cur.b);
-    const b = val('selSub');
+    put(P + 'Sub', '<option value="">All sub-watersheds</option>' + groups(ws, x => x.b, x => opt(x.id, x.n, n[x.id] || 0)) + (n[NONE] ? opt(NONE, 'Not in any sub-watershed', n[NONE]) : ''), cur.b);
+    const b = val(P + 'Sub');
     // DSD
-    rows = rowsFor(d, b); n = tally(rows, r => r.d + '|' + r.s);
+    rows = rowsFor(d, b, '', '', '', from); n = tally(rows, r => r.d + '|' + r.s);
     const sl = inD.filter(a => !b || a.w.includes(b) || n[a.d + '|' + a.s]).sort((x, y) => az(x.s, y.s)), o = a => opt(a.s, a.s, n[a.d + '|' + a.s] || 0);
-    put('selDSD', (areas.length > 1 ? '<option value="">All DSDs</option>' : '') + (d ? sl.map(o).join('') : groups(sl, a => a.d, o)), cur.s);
-    const s = val('selDSD');
+    put(P + 'DSD', (areas.length > 1 ? '<option value="">All DSDs</option>' : '') + (d ? sl.map(o).join('') : groups(sl, a => a.d, o)), cur.s);
+    const s = val(P + 'DSD');
     // ASC
     const lay = s && areas.some(a => a.s === s && a.d === DASC);
-    if (!lay) { put('selASC', `<option value="">${s ? 'No ASC layer here' : 'Select a DSD first'}</option>`); put('selGND', `<option value="">${s ? 'No GND layer here' : 'Select an ASC first'}</option>`); return; }
-    rows = rowsFor(d, b, s); n = tally(rows, r => r.a || NONE);
+    if (!lay) { put(P + 'ASC', `<option value="">${s ? 'No ASC layer here' : 'Select a DSD first'}</option>`); put(P + 'GND', `<option value="">${s ? 'No GND layer here' : 'Select an ASC first'}</option>`); return; }
+    rows = rowsFor(d, b, s, '', '', from); n = tally(rows, r => r.a || NONE);
     const al = ascs.filter(a => a.s === s && (!b || a.w.includes(b) || n[a.n])).sort((x, y) => az(x.n, y.n)), noA = gnds.some(g => g.s === s && !g.a && (!b || g.w.includes(b)));
-    put('selASC', '<option value="">All ASCs</option>' + al.map(a => opt(a.n, a.n, n[a.n] || 0)).join('') + (n[NONE] || noA ? opt(NONE, 'ASC not given', n[NONE] || 0) : ''), cur.a);
-    const a = val('selASC');
+    put(P + 'ASC', '<option value="">All ASCs</option>' + al.map(a => opt(a.n, a.n, n[a.n] || 0)).join('') + (n[NONE] || noA ? opt(NONE, 'ASC not given', n[NONE] || 0) : ''), cur.a);
+    const a = val(P + 'ASC');
     // GND
-    if (!a) return put('selGND', '<option value="">Select an ASC first</option>');
-    rows = rowsFor(d, b, s, a); n = tally(rows, r => r.gi || NONE);
+    if (!a) return put(P + 'GND', '<option value="">Select an ASC first</option>');
+    rows = rowsFor(d, b, s, a, '', from); n = tally(rows, r => r.gi || NONE);
     const gl = gnds.filter(g => g.s === s && (((g.a || NONE) === a && (!b || g.w.includes(b))) || n[g.id])).sort((x, y) => az(x.n, y.n));
-    put('selGND', '<option value="">All GNDs</option>' + gl.map(g => opt(g.id, `${g.n} ${g.no}`, n[g.id] || 0)).join('') + (n[NONE] ? opt(NONE, 'GND not known', n[NONE]) : ''), cur.g);
+    put(P + 'GND', '<option value="">All GNDs</option>' + gl.map(g => opt(g.id, `${g.n} ${g.no}`, n[g.id] || 0)).join('') + (n[NONE] ? opt(NONE, 'GND not known', n[NONE]) : ''), cur.g);
   }
   // choosing a DSD before a district sets the district too
   function pickDSD(s, d) { d = d || val('selDistrict') || (s ? areas.find(a => a.s === s).d : ''); const w = { d, s, a: '', g: '' }; fillFilters(w); if (s && val('selDSD') !== s) fillFilters({ ...w, b: '' }); refresh(true); }
@@ -200,6 +200,65 @@
     if (e.key === 'Escape') location.hash = '#/';
     const b = { ArrowLeft: '-1', ArrowRight: '1' }[e.key]; if (b) $('page').querySelector(`[data-go="${b}"]`).click();
   });
+
+  // ---------- Data Catalog (js/catalog.js makes the files) ----------
+  const catKinds = () => ['t', 'a'].filter(k => $(k === 't' ? 'catT' : 'catA').checked), catFrom = () => { const k = catKinds(); return k.length ? mine.filter(r => k.includes(r.k)) : mine; };
+  const catIds = ['catDistrict', 'catSub', 'catDSD', 'catASC', 'catGND']; let catPhotos = null, catRun = null;
+  const mb = n => n < 1e6 ? 'under 1 MB' : `about ${Math.round(n / 1e6)} MB`;
+  function catRows() { const k = catKinds(); return rowsFor(...catIds.map(val)).filter(r => k.includes(r.k)); }
+  function catArea() { const [d, b, s, a, g] = catIds.map(val); return [d, b && (WS[b] ? WS[b].n : 'Not in any sub-watershed'), s && s + ' DSD', a && (a === NONE ? 'ASC not given' : a + ' ASC'), g && (GN[g] ? GN[g].n + ' GND' : 'GND not known')].filter(Boolean); }
+  function catShow() {
+    if (catRun) return;
+    const k = catKinds(), rows = catRows(), t = rows.filter(r => r.k === 't').length, n = catPhotos ? rows.reduce((l, r) => l.concat(catPhotos.get(r.id) || []), []) : [], size = n.reduce((x, p) => x + p.size, 0);
+    $('catPhotos').disabled = !catPhotos;
+    $('catPhotoN').textContent = catPhotos ? `(${n.length}${n.length ? ', ' + mb(size) : ''})` : catPhotos === null ? '(loading the list…)' : '(the photo list could not be loaded from GitHub)';
+    $('catGo').disabled = !rows.length && !$('catLayers').checked || (catPhotos === null && $('catPhotos').checked && !!rows.length);
+    $('catSum').innerHTML = !k.length ? ($('catLayers').checked ? 'Boundaries only. Tick Minor tanks or Anicuts to add their data.' : 'Tick Minor tanks, Anicuts or both.') : !rows.length ? `Nothing was surveyed in this area. ${$('catLayers').checked ? 'Only its boundaries will be downloaded.' : 'Choose another area.'}` :
+      `<b>${[k.includes('t') && `${t} minor tank${t === 1 ? '' : 's'}`, k.includes('a') && `${rows.length - t} anicut${rows.length - t === 1 ? '' : 's'}`].filter(Boolean).join(' and ')}</b> in ${esc(catArea().join(' › ') || 'all districts')}` + ($('catPhotos').checked && size > 1.5e8 ? '<br>This is a large download. It may take several minutes; keep this page open.' : '');
+  }
+  function catFill(w) { $('catMsg').textContent = ''; fillFilters(w, 'cat', catFrom()); catShow(); }
+  function catOpen() {
+    $('catT').checked = $('showT').checked; $('catA').checked = $('showA').checked; $('catMsg').textContent = '';
+    catFill({ d: val('selDistrict'), b: val('selSub'), s: val('selDSD'), a: val('selASC'), g: val('selGND') }); $('catalog').showModal();
+    if (!catPhotos) { catPhotos = null; catShow(); window.GCF_PHOTOS.all(D.rows, dkey).then(m => { catPhotos = m; }, () => { catPhotos = false; }).then(catShow); }
+  }
+  function catLayers() {
+    const [d, b, s, a, g] = catIds.map(val), inA = areas.filter(x => (!d || x.d === d) && (!s || x.s === s) && (!b || b === NONE || x.w.includes(b))), key2 = x => x.d + '|' + x.s, ok = new Set(inA.map(key2)), inMat = p => ok.has(DASC + '|' + p.s);
+    const ws = new Set(b && b !== NONE ? [b] : inA.flatMap(x => x.w)), out = {}, put2 = (n, src, f, pr) => { const l = src.features.filter(x => f(x.properties)); if (l.length) out[n] = { type: 'FeatureCollection', features: l.map(x => ({ type: 'Feature', properties: pr(x.properties), geometry: x.geometry })) }; };
+    put2('Districts', D.dist, p => inA.some(x => x.d === p.d), p => ({ District: p.d }));
+    put2('Sub-watersheds', D.sub, p => ws.has(p.id), p => ({ SubWS_ID: p.id, SubWS_Name: p.n, Basin_Name: p.b, Area_km2: p.a }));
+    put2('DSDs', D.dsd, p => ok.has(key2(p)), p => ({ District: p.d, DSD: p.s }));
+    put2('ASCs', D.asc, p => inMat(p) && (!a || p.n === a) && (!b || b === NONE || p.w.includes(b)), p => ({ District: DASC, DSD: p.s, ASC: p.n }));
+    put2('GNDs', D.gnd, p => inMat(p) && (!a || (p.a || NONE) === a) && (!g || String(p.id) === g) && (!b || b === NONE || p.w.includes(b)), p => ({ District: DASC, DSD: p.s, ASC: p.a, GND: p.n, GND_No: p.no }));
+    return out;
+  }
+  async function download(job, tell) {
+    if (catRun) return; catRun = new AbortController();
+    try { const r = await window.GCF_CATALOG.build(job, { ...ctx, items: k => D.items[k === 't' ? 'tank' : 'anicut'] }, tell, catRun.signal); window.GCF_CATALOG.save(r.blob, r.file); return r; } finally { catRun = null; }
+  }
+  $('catOpen').onclick = catOpen;
+  $('catClose').onclick = () => $('catalog').close();
+  $('catalog').oncancel = e => { if (catRun) e.preventDefault(); };
+  ['catT', 'catA'].forEach(i => { $(i).onchange = () => catFill(); }); ['catPhotos', 'catLayers'].forEach(i => { $(i).onchange = catShow; });
+  $('catDistrict').onchange = () => catFill({ b: '', s: '', a: '', g: '' }); $('catSub').onchange = () => catFill(); $('catGND').onchange = () => catFill(); $('catASC').onchange = () => catFill({ g: '' });
+  $('catDSD').onchange = () => { const s = val('catDSD'), d = val('catDistrict') || (s ? areas.find(x => x.s === s).d : ''); catFill({ d, s, a: '', g: '' }); };
+  $('catGo').onclick = async () => {
+    const rows = catRows(), k = catKinds(), area = catArea(), set = $('catalog').querySelectorAll('fieldset'), bar = $('catBar');
+    set.forEach(x => { x.disabled = true; }); $('catGo').disabled = $('catClose').disabled = true; $('catStop').hidden = bar.hidden = false; bar.value = 0;
+    try {
+      const r = await download({ rows, photos: $('catPhotos').checked && catPhotos ? new Map(rows.map(x => [x.id, catPhotos.get(x.id) || []])) : null, layers: $('catLayers').checked ? catLayers() : null,
+        root: [...(area.length ? area : ['All districts']), !rows.length ? 'Boundaries' : k.length === 2 ? 'Tanks and Anicuts' : k[0] === 't' ? 'Tanks' : 'Anicuts'].join(' - '),
+        about: [`Area: ${area.join(' > ') || 'All districts'}`, `Selected: ${k.map(x => KIND[x] + 's').join(' and ') || 'boundaries only'}`] }, (f, t) => { bar.value = f; $('catMsg').textContent = `${Math.floor(f * 100)}% · ${t}`; });
+      $('catMsg').textContent = `Downloaded: ${r.file} (${mb(r.blob.size)})` + (r.missing ? `. ${r.missing} photos could not be downloaded; they are listed in README.txt.` : '');
+    } catch (e) { $('catMsg').textContent = e.name === 'AbortError' ? 'The download was stopped.' : 'The download did not finish: ' + e.message; }
+    set.forEach(x => { x.disabled = false; }); $('catClose').disabled = false; $('catStop').hidden = bar.hidden = true; catShow();
+  };
+  $('catStop').onclick = () => { if (catRun) catRun.abort(); };
+  // one tank or anicut, from its page
+  ctx.download = async (r, tell) => {
+    let p = null; try { p = await window.GCF_PHOTOS.all(D.rows, dkey); } catch { /* data without photos */ }
+    return download({ rows: [r], photos: p && new Map([[r.id, p.get(r.id) || []]]), root: `${KIND[r.k]} ${r.no} ${r.n}`, about: [`${KIND[r.k]} ${r.no}: ${r.n}`, ...(p ? [] : ['The photo list could not be loaded, so photos are missing.'])] }, tell);
+  };
 
   function closeCard() { if (sel) { sel.remove(); sel = null; } if ($('cardView').hidden) return; $('cardView').hidden = true; $('listView').hidden = false; $('side').scrollTop = backTo; }
 

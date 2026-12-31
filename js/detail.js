@@ -92,7 +92,7 @@
     const q = rec(r), v = r.k === 'a' ? anicut(r, q) : tank(r, q), i = x.list.indexOf(r), cols = window.GCF_DETAILS[r.k].cols, n = x.photoN(r), w = KIND[r.k];
     let g = ''; const all = cols.map(c => { const h = c.g !== g ? `<dt class="gh">${esc(g = c.g)}</dt>` : ''; return `${h}<dt>${esc(c.l)}</dt><dd>${T(q[c.k]) || DASH}</dd>`; }).join('');
     el.innerHTML = `<div class="dwrap">
-      <div class="dbar"><button type="button" class="button" data-go="map">← Map</button><button type="button" class="button" data-go="-1" ${i > 0 ? '' : 'disabled'}>‹ Previous</button><button type="button" class="button" data-go="1" ${i >= 0 && i < x.list.length - 1 ? '' : 'disabled'}>Next ›</button><span class="mini">${i >= 0 ? `${i + 1} of ${x.list.length} in current list` : ''}</span><button type="button" class="button dr" data-go="copy">Copy coordinates</button><button type="button" class="button" data-go="print">Print or save PDF</button></div>
+      <div class="dbar"><button type="button" class="button" data-go="map">← Map</button><button type="button" class="button" data-go="-1" ${i > 0 ? '' : 'disabled'}>‹ Previous</button><button type="button" class="button" data-go="1" ${i >= 0 && i < x.list.length - 1 ? '' : 'disabled'}>Next ›</button><span class="mini">${i >= 0 ? `${i + 1} of ${x.list.length} in current list` : ''}</span><button type="button" class="button button-main dr" data-go="get">Download data and photos</button><button type="button" class="button" data-go="copy">Copy coordinates</button><button type="button" class="button" data-go="print">Print or save PDF</button></div>
       <h1>${esc(r.n)}</h1><p class="mini">${w} ID ${esc(r.no)} · ${esc([r.s && r.s + ' DS', (x.gnd(r) || r.gn) && (x.gnd(r) || r.gn) + ' GN', r.fo].filter(Boolean).join(' · '))}</p>
       <div class="facts"><div class="fact"><span>Priority</span><b>${prio(r, x.BAND)} ${r.f.toFixed(1)}</b></div>${v.facts.map(([a, b]) => `<div class="fact"><span>${a}</span><b>${b}</b></div>`).join('')}<div class="fact"><span>Photos</span><b>${n}</b></div></div>
       <div class="dgrid"><div>
@@ -108,6 +108,7 @@
     el.onclick = e => {
       const b = e.target.closest('[data-go]'); if (!b) return; const a = b.dataset.go;
       if (a === 'map') x.back(); else if (a === 'print') window.print();
+      else if (a === 'get') { const t = b.textContent; b.disabled = true; x.download(r, f => { b.textContent = `Preparing… ${Math.floor(f * 100)}%`; }).then(() => { b.textContent = 'Downloaded'; }, z => { b.textContent = 'Not downloaded'; b.title = z.message; }).then(() => setTimeout(() => { b.textContent = t; b.disabled = false; }, 3000)); }
       else if (a === 'copy') navigator.clipboard.writeText(r.g.join(', ')).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = r.g.join(', '); });
       else x.go(x.list[i + +a]);
     };

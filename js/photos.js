@@ -3,7 +3,7 @@
  *  If two schemes of a DSD and ASC share a name, add the ID to the folder name: "Egodawela amuna (ID 54)".
  *  If the ID is the same too, add the first 8 characters of the record's id instead; the scorecard shows which name to use. */
 (function () {
-  const C = window.GCF_CONFIG.PHOTOS, STORE = 'gcf-photos-v2', FRESH = 10 * 60 * 1000;
+  const C = window.GCF_CONFIG.PHOTOS, STORE = 'gcf-photos-v3', FRESH = 10 * 60 * 1000;
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nkey = v => String(v ?? '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');   // keeps Sinhala letters and numbers
 
@@ -38,7 +38,7 @@
       .then(r => { if (!r.ok) throw new Error('GitHub answered ' + r.status); return r.json(); })
       .then(j => {
         if (j.truncated) console.warn('GitHub shortened the photo list: some photos are missing.');
-        const paths = j.tree.filter(f => f.type === 'blob' && /\.(jpe?g|png|webp|gif)$/i.test(f.path)).map(f => [f.path, f.sha]);
+        const paths = j.tree.filter(f => f.type === 'blob' && /\.(jpe?g|png|webp|gif)$/i.test(f.path)).map(f => [f.path, f.sha, f.size || 0]);
         try { localStorage.setItem(STORE, JSON.stringify({ repo, at: Date.now(), paths })); } catch { /* storage full or blocked */ }
         return paths;
       })
@@ -73,12 +73,12 @@
       const same = narrow(pick(all.filter(x => f === nkey(x.n))), x => words(x.n) === words(name)); if (same.length === 1) return same;   // "Amuna hena" and "Amunahena" are two schemes
       const no = pick(all.filter(x => f === nkey(x.n) + nkey(x.no) || f === nkey(x.no) + nkey(x.n))); return no.length ? no : same;
     };
-    list.forEach(([path, sha]) => {
+    list.forEach(([path, sha, size]) => {
       const p = place(path); if (!p) return;
       const o = seen[p.dir + p.k + p.a] = seen[p.dir + p.k + p.a] || owner(p);
       if (o.length > 1) { o.forEach(x => { by.get(x).shared = true; }); return; }
       const e = o.length && by.get(o[0]); if (!e || (sha && e.copies.has(sha))) return; e.copies.add(sha);   // the same photo uploaded twice is shown once
-      e.found.push({ path, file: p.file });
+      e.found.push({ path, file: p.file, size: size || 0 });
     });
     by.forEach(e => e.found.sort((x, y) => x.path.localeCompare(y.path, undefined, { numeric: true })));
     sorted = { list, rows, by }; return by;
@@ -92,6 +92,13 @@
   async function counts(rows, dkey) {
     const m = new Map(); if (!C || !C.REPO) return m;
     sortAll(await files(), rows, dkey).forEach((e, r) => { if (e.found.length) m.set(r.id, e.found.length); });
+    return m;
+  }
+
+  // photos of every scheme, by record id: for downloads
+  async function all(rows, dkey) {
+    const m = new Map(); if (!C || !C.REPO) return m;
+    sortAll(await files(), rows, dkey).forEach((e, r) => { if (e.found.length) m.set(r.id, e.found.map(f => ({ url: url(f.path), file: f.file, size: f.size }))); });
     return m;
   }
 
@@ -168,5 +175,5 @@
     go(0); dlg.showModal();
   }
 
-  window.GCF_PHOTOS = { show, match, counts, first, gallery };
+  window.GCF_PHOTOS = { show, match, counts, first, gallery, all };
 })();

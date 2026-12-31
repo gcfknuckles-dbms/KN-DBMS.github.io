@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GCF Knuckles: Minor Tank and Anicut Dashboard</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="css/theme.css?v=20261231b">
+<link rel="stylesheet" href="css/theme.css?v=20261231c">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/gcf.css?v=20261231b">
+<link rel="stylesheet" href="css/gcf.css?v=20261231c">
 </head>
 <body class="signed-out">
 
@@ -26,6 +26,7 @@
     <div class="field"><label for="selASC">ASC</label><select id="selASC"></select></div>
     <div class="field"><label for="selGND">GND</label><select id="selGND"></select></div>
     <button class="button button-area" id="clearBtn" type="button">Clear</button>
+    <button class="button button-go" id="catOpen" type="button">Data Catalog</button>
     <p class="selection-status" id="status" role="status"></p>
   </div>
   <div class="account" id="account" hidden><span id="who"></span><button class="button" id="logoutBtn" type="button">Log out</button></div>
@@ -81,15 +82,36 @@
   </footer>
 </div>
 
+<!-- Data Catalog -->
+<dialog id="catalog" class="catalog" aria-labelledby="catTitle">
+  <div class="cat-head"><h2 id="catTitle">Data Catalog</h2><button type="button" class="button" id="catClose">Close</button></div>
+  <fieldset><legend>Data</legend>
+    <label class="tog"><input type="checkbox" id="catT" autocomplete="off"><span class="mkbox" data-mk="t"></span>Minor tanks</label>
+    <label class="tog"><input type="checkbox" id="catA" autocomplete="off"><span class="mkbox" data-mk="a"></span>Anicuts</label>
+  </fieldset>
+  <fieldset class="cat-area"><legend>Area</legend>
+    <div class="cfield"><label for="catDistrict">District</label><select id="catDistrict"></select></div><div class="cfield"><label for="catSub">Sub-watershed</label><select id="catSub"></select></div><div class="cfield"><label for="catDSD">DSD</label><select id="catDSD"></select></div><div class="cfield"><label for="catASC">ASC</label><select id="catASC"></select></div><div class="cfield"><label for="catGND">GND</label><select id="catGND"></select></div>
+  </fieldset>
+  <fieldset><legend>Also include</legend>
+    <label class="tog"><input type="checkbox" id="catPhotos" checked autocomplete="off">Photos <span id="catPhotoN"></span></label>
+    <label class="tog"><input type="checkbox" id="catLayers" autocomplete="off">Boundaries of the chosen area (GeoJSON)</label>
+  </fieldset>
+  <p class="cat-sum" id="catSum"></p>
+  <div class="cat-go"><button type="button" class="button button-main" id="catGo">Download ZIP</button><button type="button" class="button" id="catStop" hidden>Stop</button><progress id="catBar" max="1" value="0" hidden></progress></div>
+  <p class="cat-msg" id="catMsg" role="status"></p>
+  <p class="hint">The ZIP has one Excel table of everything chosen, and a separate folder for each tank or anicut with its own Excel file and photos.</p>
+</dialog>
+
 <!-- 3. Page of one tank or anicut -->
 <main id="page" class="page" hidden></main>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="js/config.js?v=20261231b"></script>
-<script src="js/auth.js?v=20261231b"></script>
-<script src="js/photos.js?v=20261231b"></script>
-<script src="js/detail.js?v=20261231b"></script>
-<script src="js/app.js?v=20261231b"></script>
+<script src="js/config.js?v=20261231c"></script>
+<script src="js/auth.js?v=20261231c"></script>
+<script src="js/photos.js?v=20261231c"></script>
+<script src="js/detail.js?v=20261231c"></script>
+<script src="js/catalog.js?v=20261231c"></script>
+<script src="js/app.js?v=20261231c"></script>
 </body>
 </html>
