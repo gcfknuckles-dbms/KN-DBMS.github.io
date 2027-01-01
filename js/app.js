@@ -37,7 +37,7 @@
   window.GCF_AUTH.current().then(u => u ? start(u) : showLogin()).catch(e => { if (window.GCF_CONFIG.LOGIN_REQUIRED) { showLogin(); msg(e.message, true); } else $('loading').textContent = e.message; });
 
   const loadData = () => window.GCF_DATA ? Promise.resolve() : new Promise((ok, no) => {
-    const s = document.createElement('script'); s.src = 'data/schemes.js'; s.onload = ok; s.onerror = () => no(new Error('data/schemes.js could not be loaded.')); document.head.append(s);
+    const s = document.createElement('script'); s.src = 'data/schemes.js?v=20270101b'; s.onload = ok; s.onerror = () => no(new Error('data/schemes.js could not be loaded.')); document.head.append(s);
   });
 
   async function start(user) {
