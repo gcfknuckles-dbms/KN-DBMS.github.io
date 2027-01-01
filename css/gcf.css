@@ -233,3 +233,19 @@ td small { display: block; }
 .cat-msg { min-height: 1.4em; margin: 8px 0; font-size: 14px; overflow-wrap: anywhere; }
 .catalog .hint { margin: 0; }
 @media (max-width: 860px) { #catOpen { grid-column: 1 / -1; } .catalog { padding: 14px; } }
+
+/* GPS button under the zoom buttons */
+.gps { position: relative; }
+.gps button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: #333; background: #fff; border: 0; border-radius: 2px; cursor: pointer; }
+.gps button:hover { background: #f4f4f4; }
+.gps svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.gps .in { fill: currentColor; stroke: none; }
+.gps .seen { color: #1a73e8; }
+.gps .on { color: #fff; background: #1a73e8; }
+.gps .on:hover { background: #155fc0; }
+.gps .wait { color: #1a73e8; }
+.gps .wait svg { animation: gps-wait 1s ease-in-out infinite alternate; }
+@keyframes gps-wait { to { opacity: .25; } }
+.gps p { position: absolute; top: 0; left: calc(100% + 8px); width: max-content; max-width: min(240px, 60vw); margin: 0; padding: 6px 10px; font-size: 13px; line-height: 1.35; color: var(--c-text); background: #fff; border-radius: var(--radius-sm); box-shadow: 0 1px 5px rgba(0, 0, 0, .4); }
+.gps-dot { background: #1a73e8; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 5px rgba(0, 0, 0, .5); }
+@media (prefers-reduced-motion: reduce) { .gps .wait svg { animation: none; } }

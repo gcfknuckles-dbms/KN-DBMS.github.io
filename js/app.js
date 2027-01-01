@@ -285,7 +285,7 @@
     $('basemap').value = 'osm'; curBase = bases.osm.addTo(map);
     Object.values(bases).forEach(l => l.on('tileerror', () => { $('baseMsg').hidden = false; }).on('tileload', () => { $('baseMsg').hidden = true; })); map.attributionControl.addAttribution('Boundary layers: GCF Knuckles project');
     $('basemap').onchange = e => { $('baseMsg').hidden = true; if (curBase) curBase.remove(); curBase = bases[e.target.value]; if (curBase) curBase.addTo(map).bringToBack(); };
-    L.control.scale({ imperial: false }).addTo(map);
+    L.control.scale({ imperial: false }).addTo(map); gpsControl();
     map.createPane('ws').style.zIndex = 390; map.getPane('ws').style.pointerEvents = 'none'; names = L.layerGroup().addTo(map);
     subLayer = L.geoJSON(D.sub, { interactive: false, pane: 'ws' });
     dsdLayer = L.geoJSON({ type: 'FeatureCollection', features: D.dsd.features.filter(f => areas.includes(f.properties)) }, { interactive: false }).addTo(map);
@@ -315,6 +315,52 @@
     dots = L.layerGroup().addTo(map);
     $('legend').innerHTML = `<span>${mk('t')}Tank</span><span>${mk('a')}Anicut</span>` + '<span><i class="ln ln-t"></i>District</span><span><i class="ln ln-d"></i>DSD</span><span><i class="ln ln-w"></i>Sub-watershed</span><span><i class="ln ln-a"></i>ASC</span><span><i class="ln ln-g"></i>GND</span>';
     new ResizeObserver(() => map.invalidateSize()).observe($('map'));
+  }
+  // GPS button under the zoom buttons: shows where the user is and follows them. Moving the map away stops the following, not the dot;
+  // the next click goes back to the dot, and a click while following switches GPS off. The position stays in the browser.
+  function gpsControl() {
+    map.createPane('me').style.zIndex = 420; map.getPane('me').style.pointerEvents = 'none';
+    const c = L.control({ position: 'topleft' }); let btn, note, on = false, follow = false, me = null, dot = null, ring = null, timer;
+    const say = (t, stay) => { clearTimeout(timer); note.textContent = t; note.hidden = !t; if (t && !stay) timer = setTimeout(() => { note.hidden = true; }, 7000); };
+    const show = () => {
+      btn.className = on ? (me ? (follow ? 'on' : 'seen') : 'wait') : ''; btn.setAttribute('aria-pressed', on);
+      btn.title = !on ? 'Show my location' : me && !follow ? 'Go back to my location' : 'Turn off my location'; btn.setAttribute('aria-label', btn.title);
+    };
+    const stop = () => { map.stopLocate(); on = follow = false; me = null; if (dot) { dot.remove(); ring.remove(); dot = ring = null; } show(); };
+    const centre = () => map.setView(me, Math.max(map.getZoom(), 15), { animate: false });
+    c.onAdd = () => {
+      const box = L.DomUtil.create('div', 'leaflet-bar gps');
+      box.innerHTML = '<button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle class="in" cx="12" cy="12" r="2.6"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button><p role="status" hidden></p>';
+      [btn, note] = box.children; L.DomEvent.disableClickPropagation(box); show();
+      btn.onclick = () => {
+        if (on && me && !follow) { follow = true; centre(); show(); return; }
+        if (on) { stop(); say(''); return; }
+        if (!navigator.geolocation || !window.isSecureContext) { say('Location works only when the dashboard is opened from an https:// address.'); return; }
+        on = follow = true; show(); say('Finding your location…', true);
+        map.locate({ watch: true, enableHighAccuracy: true, timeout: 20000, maximumAge: 5000 });
+      };
+      return box;
+    };
+    c.addTo(map);
+    map.on('locationfound', e => {
+      if (!on) return;
+      const first = !me; me = e.latlng;
+      if (!dot) {
+        ring = L.circle(me, { radius: e.accuracy, pane: 'me', interactive: false, color: '#1a73e8', weight: 1, fillOpacity: .12 }).addTo(map);
+        dot = L.marker(me, { pane: 'me', interactive: false, keyboard: false, icon: L.divIcon({ className: 'gps-dot', iconSize: [18, 18] }) }).addTo(map);
+      }
+      dot.setLatLng(me); ring.setLatLng(me).setRadius(e.accuracy);
+      if (first) say(`Your location, accurate to about ${Math.round(e.accuracy).toLocaleString('en-GB')} m`); else if (note.textContent.startsWith('No GPS')) say('');
+      if (follow) { if (first) centre(); else map.panTo(me, { animate: false }); }
+      show();
+    });
+    map.on('locationerror', e => {
+      if (!on) return;
+      if (e.code === 1) { stop(); say('Location is blocked. Allow location for this site in the browser settings, then try again.'); }
+      else say('No GPS signal yet. Check that location is switched on in your device. Still trying…', true);
+    });
+    map.on('dragstart', () => { if (follow) { follow = false; show(); } });
+    map.on('moveend', () => { if (follow && me && map.latLngToContainerPoint(me).distanceTo(map.getSize().divideBy(2)) > 60) { follow = false; show(); } });   // the map went to a scheme or an area
   }
   // priority legend with counts: click a class to hide or show it, on the map and in the list
   function drawLegend(n) {
